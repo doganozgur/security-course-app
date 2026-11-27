@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   TextInput,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
@@ -19,7 +20,6 @@ interface LessonsScreenProps {
 }
 
 export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { preferences } = useUser();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -65,24 +65,11 @@ export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      {/* Header */}
-      <View style={[styles.topHeader, { paddingTop: insets.top + spacing.md }]}>
-        <View style={styles.headerTitleRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.backButtonText}>← Geri</Text>
-          </TouchableOpacity>
-          <View style={styles.headerTitleWrap}>
-            <Text style={styles.headerTitle}>Dersler • Konu Kitabı</Text>
-            <Text style={styles.headerSubtitle}>
-              {LESSON_BOOKS.length} Ders • {TOTAL_LESSON_CHAPTERS} Bölüm
-            </Text>
-          </View>
-        </View>
-      </View>
+      <ScreenHeader
+        title="Dersler • Konu Kitabı"
+        subtitle={`${LESSON_BOOKS.length} Ders • ${TOTAL_LESSON_CHAPTERS} Bölüm`}
+        onBack={() => navigation.goBack()}
+      />
 
       <ScrollView
         contentContainerStyle={styles.scrollArea}
@@ -252,42 +239,6 @@ const createStyles = (colors: ThemeColors) =>
     container: {
       flex: 1,
       backgroundColor: colors.background,
-    },
-    topHeader: {
-      backgroundColor: colors.card,
-      paddingBottom: spacing.md,
-      paddingHorizontal: spacing.md,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    headerTitleRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-    },
-    backButton: {
-      paddingVertical: 6,
-      paddingHorizontal: 10,
-      borderRadius: 8,
-      backgroundColor: colors.surfaceMuted,
-    },
-    backButtonText: {
-      fontSize: 13,
-      fontWeight: '700',
-      color: colors.primary,
-    },
-    headerTitleWrap: {
-      flex: 1,
-    },
-    headerTitle: {
-      fontSize: 19,
-      fontWeight: 'bold',
-      color: colors.textPrimary,
-    },
-    headerSubtitle: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      marginTop: 1,
     },
     scrollArea: {
       padding: spacing.md,

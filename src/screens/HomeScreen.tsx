@@ -74,7 +74,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
         <View>
           <Text style={styles.headerSubtitle}>{trackLabel.toUpperCase()} • HAZIRLIK</Text>
-          <Text style={styles.headerTitle}>Geleceğin Güvenliği</Text>
         </View>
         <View style={styles.headerActions}>
           <TouchableOpacity
@@ -467,12 +466,6 @@ const createStyles = (colors: ThemeColors) =>
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1,
-  },
-  headerTitle: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginTop: 2,
   },
   streakBadge: {
     flexDirection: 'row',

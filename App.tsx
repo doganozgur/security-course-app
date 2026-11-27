@@ -5,6 +5,7 @@ import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { UserProvider } from './src/context/UserContext';
+import { DialogProvider } from './src/context/DialogContext';
 
 const AppContent = () => {
   const { isDark, colors } = useTheme();
@@ -51,9 +52,11 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <UserProvider>
-          <AppContent />
-        </UserProvider>
+        <DialogProvider>
+          <UserProvider>
+            <AppContent />
+          </UserProvider>
+        </DialogProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

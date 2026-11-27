@@ -12,14 +12,14 @@ import { MOCK_FLASHCARDS } from '../data/mockFlashcards';
 import { QuestionCategory } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { StorageService } from '../utils/storage';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
 
 interface FlashcardsScreenProps {
   navigation?: any;
 }
 
 export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [selectedTopic, setSelectedTopic] = useState<QuestionCategory | 'all'>('all');
@@ -77,19 +77,11 @@ export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({ navigation }
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      {/* Header */}
-      <View style={[styles.topHeader, { paddingTop: insets.top + spacing.md }]}>
-        <View style={styles.headerTitleRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation?.navigate('HomeTab')}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.backButtonText}>← Geri</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Hap Bilgi Kartları</Text>
-        </View>
-
+      <ScreenHeader
+        title="Hap Bilgi Kartları"
+        onBack={() => navigation?.navigate('HomeTab')}
+        fullBleedChildren
+      >
         {/* Konu Filtreleri */}
         <ScrollView
           horizontal
@@ -138,7 +130,7 @@ export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({ navigation }
             </TouchableOpacity>
           ))}
         </ScrollView>
-      </View>
+      </ScreenHeader>
 
       {/* Kart Alanı */}
       <View style={styles.contentArea}>
@@ -238,47 +230,8 @@ const createStyles = (colors: ThemeColors) =>
     flex: 1,
     backgroundColor: colors.background,
   },
-  topHeader: {
-    backgroundColor: colors.card,
-    paddingBottom: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    marginBottom: 2,
-  },
-  backButton: {
-    marginRight: spacing.sm,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: colors.textPrimary,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm,
-  },
   filterScroll: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
   },
   topicChip: {
     paddingHorizontal: 12,

@@ -5,23 +5,24 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   Switch,
 } from 'react-native';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
+import { useDialog } from '../context/DialogContext';
 import { EXAM_TRACK_LABELS, useUser } from '../context/UserContext';
 import { ExamTrack } from '../types';
 import { StorageService, UserStatistics } from '../utils/storage';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
 
 interface ProfileScreenProps {
   navigation?: any;
 }
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
   const { colors, isDark, toggleTheme } = useTheme();
+  const { showDialog } = useDialog();
   const { preferences, updateExamType, updateDailyGoal } = useUser();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [stats, setStats] = useState<UserStatistics>({
@@ -43,54 +44,67 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   };
 
   const handleUpgradeVIP = () => {
-    Alert.alert(
-      '👑 VIP Tam Erişim Paketi',
-      '• Son 10 yılın tüm çıkmış sınav soruları (100+ dönem)\n• Reklamsız kesintisiz çalışma deneyimi\n• Sınırsız bilgi kartı ve detaylı kanun notları\n• Detaylı yapay zeka başarı analizi\n\nTek seferlik: ₺149,99 (Ömür Boyu Lisans)',
-      [
-        { text: 'Vazgeç', style: 'cancel' },
+    showDialog({
+      icon: '👑',
+      tone: 'warning',
+      title: 'VIP Tam Erişim Paketi',
+      message:
+        '• Son 10 yılın tüm çıkmış sınav soruları (100+ dönem)\n• Reklamsız kesintisiz çalışma deneyimi\n• Sınırsız bilgi kartı ve detaylı kanun notları\n• Detaylı yapay zeka başarı analizi\n\nTek seferlik: ₺149,99 (Ömür Boyu Lisans)',
+      actions: [
         {
-          text: 'Satın Al (RevenueCat)',
+          label: 'Satın Al (RevenueCat)',
+          variant: 'primary',
           onPress: () => {
-            Alert.alert('Bilgi', 'RevenueCat uygulama içi satın alma entegrasyonu hazır.');
+            showDialog({
+              icon: 'ℹ️',
+              tone: 'info',
+              title: 'Bilgi',
+              message: 'RevenueCat uygulama içi satın alma entegrasyonu hazır.',
+            });
           },
         },
-      ]
-    );
+        { label: 'Vazgeç', variant: 'cancel' },
+      ],
+    });
   };
 
   const handleClearData = () => {
-    Alert.alert(
-      'Verileri Sıfırla / Hesap Silme',
-      'Tüm çözülen sınav kayıtlarınız, hata defteriniz ve istatistikleriniz cihazdan kalıcı olarak silinecektir. Bu işlem geri alınamaz.',
-      [
-        { text: 'İptal', style: 'cancel' },
+    showDialog({
+      icon: '🗑️',
+      tone: 'danger',
+      title: 'Verileri Sıfırla / Hesap Silme',
+      message:
+        'Tüm çözülen sınav kayıtlarınız, hata defteriniz ve istatistikleriniz cihazdan kalıcı olarak silinecektir. Bu işlem geri alınamaz.',
+      actions: [
+        { label: 'İptal', variant: 'cancel' },
         {
-          text: 'Tümünü Sil',
-          style: 'destructive',
+          label: 'Tümünü Sil',
+          variant: 'destructive',
           onPress: async () => {
-            await StorageService.updateStats(-stats.totalSolvedQuestions, -stats.totalCorrect, -stats.totalWrong);
+            await StorageService.updateStats(
+              -stats.totalSolvedQuestions,
+              -stats.totalCorrect,
+              -stats.totalWrong
+            );
             await loadStats();
-            Alert.alert('Başarılı', 'Tüm yerel verileriniz başarıyla temizlendi.');
+            showDialog({
+              icon: '✅',
+              tone: 'success',
+              title: 'Başarılı',
+              message: 'Tüm yerel verileriniz başarıyla temizlendi.',
+            });
           },
         },
-      ]
-    );
+      ],
+    });
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <View style={[styles.topHeader, { paddingTop: insets.top + spacing.md }]}>
-        <View style={styles.headerTitleRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation?.navigate('HomeTab')}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.backButtonText}>← Geri</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Profil & Ayarlar</Text>
-        </View>
-      </View>
+      <ScreenHeader
+        title="Profil & Ayarlar"
+        onBack={() => navigation?.navigate('HomeTab')}
+      />
 
       <ScrollView contentContainerStyle={styles.scrollArea} showsVerticalScrollIndicator={false}>
         {/* VIP Premium Banner */}
@@ -233,10 +247,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           <TouchableOpacity
             style={styles.menuItem}
             onPress={() => {
-              Alert.alert(
-                'Gizlilik Politikası (KVKK)',
-                'Bu uygulama kişisel verilerinizi sunuculara göndermez. Sınav ve cevap verileriniz sadece telefonunuzun yerel hafızasında saklanır.'
-              );
+              showDialog({
+                icon: '🔒',
+                tone: 'info',
+                title: 'Gizlilik Politikası (KVKK)',
+                message:
+                  'Bu uygulama kişisel verilerinizi sunuculara göndermez. Sınav ve cevap verileriniz sadece telefonunuzun yerel hafızasında saklanır.',
+              });
             }}
           >
             <Text style={styles.menuItemText}>🔒 Gizlilik Politikası & KVKK</Text>
@@ -248,10 +265,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           <TouchableOpacity
             style={styles.menuItem}
             onPress={() => {
-              Alert.alert(
-                'Yasal Uyarı',
-                'Bu uygulama EGM (Emniyet Genel Müdürlüğü) veya herhangi bir devlet kurumunun resmi uygulaması değildir. Özel Güvenlik Görevlisi adaylarına sınav hazırlığında destek amacıyla bağımsız olarak geliştirilmiştir.'
-              );
+              showDialog({
+                icon: '⚖️',
+                tone: 'info',
+                title: 'Yasal Uyarı',
+                message:
+                  'Bu uygulama EGM (Emniyet Genel Müdürlüğü) veya herhangi bir devlet kurumunun resmi uygulaması değildir. Özel Güvenlik Görevlisi adaylarına sınav hazırlığında destek amacıyla bağımsız olarak geliştirilmiştir.',
+              });
             }}
           >
             <Text style={styles.menuItemText}>⚖️ Yasal Uyarı & Sorumluluk Reddi</Text>
@@ -280,37 +300,6 @@ const createStyles = (colors: ThemeColors) =>
   container: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  topHeader: {
-    backgroundColor: colors.card,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 2,
-  },
-  backButton: {
-    marginRight: spacing.sm,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: colors.textPrimary,
   },
   scrollArea: {
     padding: spacing.md,

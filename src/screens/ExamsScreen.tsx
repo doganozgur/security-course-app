@@ -5,22 +5,22 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Alert,
-  Platform,
 } from 'react-native';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
+import { useDialog } from '../context/DialogContext';
 import { EXAM_PERIODS } from '../data/mockExams';
 import { ExamPeriod } from '../types';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
 
 interface ExamsScreenProps {
   navigation: any;
 }
 
 export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { showDialog } = useDialog();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [filter, setFilter] = useState<'all' | 'free' | 'weapon'>('all');
 
@@ -32,41 +32,33 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
 
   const handleExamPress = (exam: ExamPeriod) => {
     if (!exam.isFree) {
-      if (Platform.OS === 'web') {
-        const goVip = window.confirm(
-          '👑 VIP Özel Arşiv\n\nBu sınav arşivi Premium üyelerimize açıktır. Son 3 dönemin sınavlarını tamamen ücretsiz çözebilirsiniz!\n\nAyrıcalıkları görmek ister misiniz?'
-        );
-        if (goVip) {
-          navigation.navigate('ProfileTab');
-        }
-      } else {
-        Alert.alert(
-          '👑 VIP Özel Arşiv',
+      showDialog({
+        icon: '👑',
+        tone: 'warning',
+        title: 'VIP Özel Arşiv',
+        message:
           'Bu sınav arşivi Premium üyelerimize açıktır. Son 3 dönemin sınavlarını tamamen ücretsiz çözebilirsiniz!\n\nTüm çıkmış sorulara ve detaylı çözümlere sınırsız erişmek ister misiniz?',
-          [
-            { text: 'Daha Sonra', style: 'cancel' },
-            { text: 'Ayrıcalıkları Gör', onPress: () => navigation.navigate('ProfileTab') },
-          ]
-        );
-      }
-      return;
-    }
-
-    if (Platform.OS === 'web') {
-      navigation.navigate('ExamSolve', {
-        examId: exam.id,
-        mode: 'real',
+        actions: [
+          { label: 'Daha Sonra', variant: 'cancel' },
+          {
+            label: 'Ayrıcalıkları Gör',
+            variant: 'primary',
+            onPress: () => navigation.navigate('ProfileTab'),
+          },
+        ],
       });
       return;
     }
 
-    // Modal / Alert for Mode Selection
-    Alert.alert(
-      exam.title,
-      'Sınavı hangi modda çözmek istersiniz?',
-      [
+    showDialog({
+      icon: '📝',
+      tone: 'info',
+      title: exam.title,
+      message: 'Sınavı hangi modda çözmek istersiniz?',
+      actions: [
         {
-          text: 'Gerçek Sınav Modu (Süreli)',
+          label: 'Gerçek Sınav Modu (Süreli)',
+          variant: 'primary',
           onPress: () =>
             navigation.navigate('ExamSolve', {
               examId: exam.id,
@@ -74,16 +66,17 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
             }),
         },
         {
-          text: 'Pratik Modu (Anında Çözümlü)',
+          label: 'Pratik Modu (Anında Çözümlü)',
+          variant: 'secondary',
           onPress: () =>
             navigation.navigate('ExamSolve', {
               examId: exam.id,
               mode: 'practice',
             }),
         },
-        { text: 'İptal', style: 'cancel' },
-      ]
-    );
+        { label: 'İptal', variant: 'cancel' },
+      ],
+    });
   };
 
   const renderExamCard = ({ item }: { item: ExamPeriod }) => (
@@ -131,18 +124,10 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <View style={[styles.topBar, { paddingTop: insets.top + spacing.md }]}>
-        <View style={styles.headerTitleRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.navigate('HomeTab')}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.backButtonText}>← Geri</Text>
-          </TouchableOpacity>
-          <Text style={styles.screenTitle}>Çıkmış Sınavlar</Text>
-        </View>
-
+      <ScreenHeader
+        title="Çıkmış Sınavlar"
+        onBack={() => navigation.navigate('HomeTab')}
+      >
         {/* Filtre Sekmeleri */}
         <View style={styles.filterRow}>
           <TouchableOpacity
@@ -187,7 +172,7 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </ScreenHeader>
 
       <FlatList
         data={filteredExams}
@@ -206,46 +191,8 @@ const createStyles = (colors: ThemeColors) =>
     flex: 1,
     backgroundColor: colors.background,
   },
-  topBar: {
-    backgroundColor: colors.card,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 2,
-  },
-  backButton: {
-    marginRight: spacing.sm,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  screenTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: colors.textPrimary,
-  },
-  screenSubtitle: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-    marginBottom: spacing.sm,
-  },
   filterRow: {
     flexDirection: 'row',
-    marginTop: spacing.xs,
   },
   filterChip: {
     paddingHorizontal: spacing.sm + 4,

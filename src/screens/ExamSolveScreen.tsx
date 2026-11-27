@@ -5,13 +5,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert,
   Modal,
-  Platform,
 } from 'react-native';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
+import { useDialog } from '../context/DialogContext';
 import { MOCK_QUESTIONS, EXAM_PERIODS } from '../data/mockExams';
 import { Question, UserExamAttempt } from '../types';
 import { StorageService } from '../utils/storage';
@@ -29,6 +28,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { preferences, recordSolvedQuestions } = useUser();
+  const { showDialog } = useDialog();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { examId = 'ogg-105', mode = 'real' } = route.params || {};
 
@@ -188,23 +188,20 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     const answeredCount = Object.keys(userAnswers).length;
     const emptyCount = questions.length - answeredCount;
 
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm(
-        `Toplam ${questions.length} sorudan ${answeredCount} tanesini yanıtladınız. ${emptyCount} soru boş bırakıldı.\n\nSınavı bitirmek istiyor musunuz?`
-      );
-      if (confirmed) {
-        handleFinishExam();
-      }
-    } else {
-      Alert.alert(
-        'Sınavı Bitir',
-        `Toplam ${questions.length} sorudan ${answeredCount} tanesini yanıtladınız. ${emptyCount} soru boş bırakıldı.\n\nSınavı bitirmek istiyor musunuz?`,
-        [
-          { text: 'Devam Et', style: 'cancel' },
-          { text: 'Bitir ve Sonucu Gör', style: 'destructive', onPress: () => handleFinishExam() },
-        ]
-      );
-    }
+    showDialog({
+      icon: '🏁',
+      tone: 'warning',
+      title: 'Sınavı Bitir',
+      message: `Toplam ${questions.length} sorudan ${answeredCount} tanesini yanıtladınız. ${emptyCount} soru boş bırakıldı.\n\nSınavı bitirmek istiyor musunuz?`,
+      actions: [
+        { label: 'Devam Et', variant: 'cancel' },
+        {
+          label: 'Bitir ve Sonucu Gör',
+          variant: 'destructive',
+          onPress: () => handleFinishExam(),
+        },
+      ],
+    });
   };
 
   const selectedAnswer = userAnswers[currentQuestion.id];

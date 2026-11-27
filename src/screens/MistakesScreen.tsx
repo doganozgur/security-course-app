@@ -5,22 +5,22 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
-  Platform,
 } from 'react-native';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
+import { useDialog } from '../context/DialogContext';
 import { Question } from '../types';
 import { StorageService } from '../utils/storage';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
 
 interface MistakesScreenProps {
   navigation: any;
 }
 
 export const MistakesScreen: React.FC<MistakesScreenProps> = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { showDialog } = useDialog();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [wrongQuestions, setWrongQuestions] = useState<Question[]>([]);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D' | 'E'>>({});
@@ -48,51 +48,38 @@ export const MistakesScreen: React.FC<MistakesScreenProps> = ({ navigation }) =>
     setRevealedIds((prev) => new Set(prev).add(question.id));
 
     if (key === question.correctAnswer) {
-      if (Platform.OS === 'web') {
-        const remove = window.confirm(
-          '🎯 Doğru Cevap!\n\nBu soruyu artık öğrendiniz. Hata defterinizden çıkarmak ister misiniz?'
-        );
-        if (remove) {
-          StorageService.removeWrongQuestion(question.id).then(() => loadWrongs());
-        }
-      } else {
-        Alert.alert(
-          '🎯 Doğru Cevap!',
-          'Bu soruyu artık öğrendiniz. Hata defterinizden çıkarmak ister misiniz?',
-          [
-            { text: 'Kalsın', style: 'cancel' },
-            {
-              text: 'Listeden Çıkar',
-              onPress: async () => {
-                await StorageService.removeWrongQuestion(question.id);
-                await loadWrongs();
-              },
+      showDialog({
+        icon: '🎯',
+        tone: 'success',
+        title: 'Doğru Cevap!',
+        message: 'Bu soruyu artık öğrendiniz. Hata defterinizden çıkarmak ister misiniz?',
+        actions: [
+          { label: 'Kalsın', variant: 'cancel' },
+          {
+            label: 'Listeden Çıkar',
+            variant: 'primary',
+            onPress: async () => {
+              await StorageService.removeWrongQuestion(question.id);
+              await loadWrongs();
             },
-          ]
-        );
-      }
+          },
+        ],
+      });
     }
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <View style={[styles.topHeader, { paddingTop: insets.top + spacing.md }]}>
-        <View style={styles.headerTitleRow}>
-          <TouchableOpacity
-            onPress={() => {
-              if (navigation.canGoBack()) {
-                navigation.goBack();
-              } else {
-                navigation.navigate('MainTabs', { screen: 'HomeTab' });
-              }
-            }}
-            style={styles.backButton}
-          >
-            <Text style={styles.backButtonText}>← Geri</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Hata Defterim ({wrongQuestions.length})</Text>
-        </View>
-      </View>
+      <ScreenHeader
+        title={`Hata Defterim (${wrongQuestions.length})`}
+        onBack={() => {
+          if (navigation.canGoBack()) {
+            navigation.goBack();
+          } else {
+            navigation.navigate('MainTabs', { screen: 'HomeTab' });
+          }
+        }}
+      />
 
       <ScrollView contentContainerStyle={styles.scrollArea} showsVerticalScrollIndicator={false}>
         {wrongQuestions.length === 0 ? (
@@ -177,41 +164,6 @@ const createStyles = (colors: ThemeColors) =>
   container: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  topHeader: {
-    backgroundColor: colors.card,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButton: {
-    marginRight: spacing.sm,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: colors.textPrimary,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 4,
   },
   scrollArea: {
     padding: spacing.md,

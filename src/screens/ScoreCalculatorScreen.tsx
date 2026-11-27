@@ -11,14 +11,14 @@ import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
 import { calculateOGGScore } from '../utils/scoreCalculator';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenHeader } from '../components/ScreenHeader';
 
 interface ScoreCalculatorScreenProps {
   navigation?: any;
 }
 
 export const ScoreCalculatorScreen: React.FC<ScoreCalculatorScreenProps> = ({ navigation }) => {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { preferences } = useUser();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -46,18 +46,10 @@ export const ScoreCalculatorScreen: React.FC<ScoreCalculatorScreenProps> = ({ na
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <View style={[styles.topHeader, { paddingTop: insets.top + spacing.md }]}>
-        <View style={styles.headerTitleRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation?.navigate('HomeTab')}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.backButtonText}>← Geri</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>ÖGG Puan Hesaplama</Text>
-        </View>
-
+      <ScreenHeader
+        title="ÖGG Puan Hesaplama"
+        onBack={() => navigation?.navigate('HomeTab')}
+      >
         {/* Silahlı / Silahsız Seçimi */}
         <View style={styles.segmentedControl}>
           <TouchableOpacity
@@ -94,7 +86,7 @@ export const ScoreCalculatorScreen: React.FC<ScoreCalculatorScreenProps> = ({ na
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </ScreenHeader>
 
       <ScrollView contentContainerStyle={styles.scrollArea} showsVerticalScrollIndicator={false}>
         {/* Giriş Alanları */}
@@ -254,43 +246,6 @@ const createStyles = (colors: ThemeColors) =>
   container: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  topHeader: {
-    backgroundColor: colors.card,
-    paddingBottom: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingHorizontal: spacing.md,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 2,
-  },
-  backButton: {
-    marginRight: spacing.sm,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: colors.textPrimary,
-  },
-  headerSubtitle: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-    marginBottom: spacing.sm,
   },
   segmentedControl: {
     flexDirection: 'row',

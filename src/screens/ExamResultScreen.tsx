@@ -105,7 +105,7 @@ export const ExamResultScreen: React.FC<ExamResultScreenProps> = ({
           >
             <View style={styles.mistakeLeft}>
               <Text style={styles.mistakeIcon}>📚</Text>
-              <View>
+              <View style={styles.mistakeTextWrap}>
                 <Text style={styles.mistakeTitle}>
                   {attempt.wrongCount} Yanlış Soru Hata Defterine Eklendi
                 </Text>
@@ -270,16 +270,23 @@ const createStyles = (colors: ThemeColors) =>
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.md,
     marginBottom: spacing.md,
   },
   mistakeLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    minWidth: 0,
   },
   mistakeIcon: {
     fontSize: 24,
-    marginRight: spacing.sm,
+    marginRight: spacing.sm + 4,
+    flexShrink: 0,
+  },
+  mistakeTextWrap: {
+    flex: 1,
+    minWidth: 0,
   },
   mistakeTitle: {
     fontSize: 13,
@@ -290,12 +297,13 @@ const createStyles = (colors: ThemeColors) =>
     fontSize: 11,
     color: colors.textSecondary,
     marginTop: 2,
+    lineHeight: 16,
   },
   mistakeArrow: {
     fontSize: 18,
     fontWeight: 'bold',
     color: colors.danger,
-    marginLeft: spacing.sm,
+    flexShrink: 0,
   },
   sectionHeader: {
     marginBottom: spacing.sm,
