@@ -4,11 +4,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
-import { UserProvider } from './src/context/UserContext';
+import { UserProvider, useUser } from './src/context/UserContext';
 import { DialogProvider } from './src/context/DialogContext';
+import { SplashOverlay } from './src/components/SplashOverlay';
 
 const AppContent = () => {
   const { isDark, colors } = useTheme();
+  const { isLoading } = useUser();
 
   const navigationTheme = isDark
     ? {
@@ -44,6 +46,7 @@ const AppContent = () => {
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <RootNavigator />
+      <SplashOverlay isAppReady={!isLoading} />
     </NavigationContainer>
   );
 };
