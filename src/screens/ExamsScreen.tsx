@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
+import { useUser } from '../context/UserContext';
 import { useDialog } from '../context/DialogContext';
 import { EXAM_PERIODS } from '../data/mockExams';
 import { ExamPeriod } from '../types';
@@ -20,6 +21,7 @@ interface ExamsScreenProps {
 
 export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
   const { colors } = useTheme();
+  const { preferences } = useUser();
   const { showDialog } = useDialog();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [filter, setFilter] = useState<'all' | 'free' | 'weapon'>('all');
@@ -106,16 +108,22 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
       <View style={styles.cardFooter}>
         <View style={styles.metaItem}>
           <Text style={styles.metaIcon}>⏱️</Text>
-          <Text style={styles.metaText}>{item.durationMinutes} Dk</Text>
+          <Text style={styles.metaText}>
+            {preferences.examType !== 'silahsiz' && item.hasWeaponSection ? 150 : 120} Dk
+          </Text>
         </View>
         <View style={styles.metaItem}>
           <Text style={styles.metaIcon}>📋</Text>
-          <Text style={styles.metaText}>{item.questionCount} Soru</Text>
+          <Text style={styles.metaText}>
+            {preferences.examType !== 'silahsiz' && item.hasWeaponSection ? 125 : 100} Soru
+          </Text>
         </View>
         <View style={styles.metaItem}>
           <Text style={styles.metaIcon}>🎯</Text>
           <Text style={styles.metaText}>
-            {item.hasWeaponSection ? 'Silahlı + Silahsız' : 'Silahsız'}
+            {preferences.examType === 'silahsiz' || !item.hasWeaponSection
+              ? 'Silahsız'
+              : 'Silahlı (100+25)'}
           </Text>
         </View>
       </View>

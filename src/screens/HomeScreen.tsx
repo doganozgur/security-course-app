@@ -22,7 +22,7 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { colors, isDark } = useTheme();
   const { preferences, dailyProgress, refreshDailyProgress } = useUser();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [stats, setStats] = useState<UserStatistics>({
@@ -68,7 +68,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
@@ -76,14 +76,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           <Text style={styles.headerSubtitle}>{trackLabel.toUpperCase()} • HAZIRLIK</Text>
         </View>
         <View style={styles.headerActions}>
-          <TouchableOpacity
-            style={styles.themeToggleButton}
-            onPress={toggleTheme}
-            activeOpacity={0.75}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={styles.themeToggleText}>{isDark ? '☀️' : '🌙'}</Text>
-          </TouchableOpacity>
           <View style={styles.streakBadge}>
             <Text style={styles.streakFire}>🔥</Text>
             <Text style={styles.streakText}>{stats.streakDays} Gün</Text>
@@ -436,53 +428,42 @@ const createStyles = (colors: ThemeColors) =>
     backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.card,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
   },
-  themeToggleButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  themeToggleText: {
-    fontSize: 16,
-  },
   headerSubtitle: {
-    color: colors.secondary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
   streakBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: colors.warningSurface,
     paddingHorizontal: spacing.sm + 4,
     paddingVertical: spacing.xs + 2,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.4)',
+    borderColor: 'rgba(245, 158, 11, 0.35)',
   },
   streakFire: {
     fontSize: 14,
     marginRight: 4,
   },
   streakText: {
-    color: '#FFFFFF',
+    color: colors.gold,
     fontWeight: '700',
     fontSize: 12,
   },

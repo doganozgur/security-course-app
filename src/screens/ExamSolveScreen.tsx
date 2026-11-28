@@ -42,10 +42,13 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     return rawQuestions;
   }, [rawQuestions, preferences.examType]);
 
+  const effectiveDurationMinutes =
+    preferences.examType === 'silahsiz' || !examInfo.hasWeaponSection ? 120 : 150;
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D' | 'E'>>({});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
-  const [remainingSeconds, setRemainingSeconds] = useState(examInfo.durationMinutes * 60);
+  const [remainingSeconds, setRemainingSeconds] = useState(effectiveDurationMinutes * 60);
   const [isGridModalVisible, setIsGridModalVisible] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
 
@@ -154,7 +157,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
       wrongCount,
       emptyCount,
       passed,
-      timeSpentSeconds: examInfo.durationMinutes * 60 - remainingSeconds,
+      timeSpentSeconds: effectiveDurationMinutes * 60 - remainingSeconds,
       categoryBreakdown,
     };
 
@@ -169,7 +172,8 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     navigation.replace('ExamResult', { attempt, questions });
   };
 
-  const handleExit = async () => {
+  const performExit = async () => {
+    if (timerRef.current) clearInterval(timerRef.current);
     // Çıkış yaparken çözülmüş yanlış soruları da garanti olarak kaydet
     const wrongQuestions: Question[] = [];
     questions.forEach((q) => {
@@ -182,6 +186,27 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
       await StorageService.addWrongQuestions(wrongQuestions);
     }
     navigation.navigate('MainTabs', { screen: 'HomeTab' });
+  };
+
+  const handleExit = () => {
+    const answeredCount = Object.keys(userAnswers).length;
+    showDialog({
+      icon: '⚠️',
+      tone: 'warning',
+      title: 'Sınavdan Çıkılsın mı?',
+      message:
+        answeredCount > 0
+          ? `Şu ana kadar ${answeredCount} soru yanıtladınız. Çıkış yaparsanız mevcut sınav ilerlemeniz sonlandırılacaktır.`
+          : 'Sınavdan çıkmak istediğinize emin misiniz?',
+      actions: [
+        { label: 'Devam Et', variant: 'cancel' },
+        {
+          label: 'Çıkış Yap',
+          variant: 'destructive',
+          onPress: () => performExit(),
+        },
+      ],
+    });
   };
 
   const confirmFinish = () => {

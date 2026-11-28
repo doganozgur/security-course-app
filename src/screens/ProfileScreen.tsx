@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Switch,
 } from 'react-native';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
@@ -15,13 +14,14 @@ import { ExamTrack } from '../types';
 import { StorageService, UserStatistics } from '../utils/storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../components/ScreenHeader';
+import { ThemeToggleSwitch } from '../components/ThemeToggleSwitch';
 
 interface ProfileScreenProps {
   navigation?: any;
 }
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
-  const { colors, isDark, toggleTheme } = useTheme();
+  const { colors, isDark } = useTheme();
   const { showDialog } = useDialog();
   const { preferences, updateExamType, updateDailyGoal } = useUser();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -218,14 +218,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
         <View style={styles.menuCard}>
           <View style={styles.menuItem}>
             <Text style={styles.menuItemText}>
-              {isDark ? '🌙 Karanlık Mod (Açık)' : '☀️ Karanlık Mod (Kapalı)'}
+              {isDark ? 'Karanlık Mod (Açık)' : 'Karanlık Mod (Kapalı)'}
             </Text>
-            <Switch
-              value={isDark}
-              onValueChange={toggleTheme}
-              trackColor={{ false: '#CBD5E1', true: colors.primary }}
-              thumbColor="#FFFFFF"
-            />
+            <ThemeToggleSwitch />
           </View>
         </View>
 
