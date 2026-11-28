@@ -37,7 +37,7 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
         tone: 'warning',
         title: 'VIP Özel Arşiv',
         message:
-          'Bu sınav arşivi Premium üyelerimize açıktır. Son 3 dönemin sınavlarını tamamen ücretsiz çözebilirsiniz!\n\nTüm çıkmış sorulara ve detaylı çözümlere sınırsız erişmek ister misiniz?',
+          'Bu sınav arşivi Premium üyelerimize açıktır. En güncel dönemin sınavını tamamen ücretsiz çözebilirsiniz!\n\nTüm çıkmış sorulara ve detaylı çözümlere sınırsız erişmek ister misiniz?',
         actions: [
           { label: 'Daha Sonra', variant: 'cancel' },
           {
@@ -154,7 +154,7 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
                 filter === 'free' && styles.filterChipTextActive,
               ]}
             >
-              Ücretsizler (Son 3)
+              Ücretsiz
             </Text>
           </TouchableOpacity>
 

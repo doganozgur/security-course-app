@@ -4,8 +4,17 @@ import {
   Question,
   UserPreferences,
   DailyProgress,
+  DailyQuestionStat,
+  DailyQuestionStatsMap,
   GameProgress,
 } from '../types';
+
+export const formatLocalDateKey = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 const STORAGE_KEYS = {
   EXAM_ATTEMPTS: '@ogg_exam_attempts',
@@ -17,6 +26,7 @@ const STORAGE_KEYS = {
   USER_STATS: '@ogg_user_stats',
   USER_PREFERENCES: '@ogg_user_preferences',
   DAILY_PROGRESS: '@ogg_daily_progress',
+  DAILY_QUESTION_STATS: '@ogg_daily_question_stats',
 };
 
 export const DEFAULT_GAME_PROGRESS: GameProgress = {
@@ -186,8 +196,75 @@ export const StorageService = {
       };
 
       await AsyncStorage.setItem(STORAGE_KEYS.USER_STATS, JSON.stringify(updated));
+
+      if (correctCount > 0 || wrongCount > 0) {
+        await this.recordDailyQuestionStats(correctCount, wrongCount);
+      }
     } catch (e) {
       console.error('Error updating stats', e);
+    }
+  },
+
+  // Günlük Doğru / Yanlış İstatistikleri (Haftalık Grafik)
+  async getDailyQuestionStats(): Promise<DailyQuestionStatsMap> {
+    try {
+      const data = await AsyncStorage.getItem(STORAGE_KEYS.DAILY_QUESTION_STATS);
+      if (data) {
+        return JSON.parse(data);
+      }
+
+      // İlk kez okunuyorsa mevcut sınav geçmişinden geriye dönük doldur
+      const attempts = await this.getExamAttempts();
+      if (attempts.length === 0) {
+        return {};
+      }
+      const seeded: DailyQuestionStatsMap = {};
+      for (const attempt of attempts) {
+        const parsedDate = new Date(attempt.date);
+        const key = Number.isNaN(parsedDate.getTime())
+          ? formatLocalDateKey()
+          : formatLocalDateKey(parsedDate);
+        const existing = seeded[key] ?? { date: key, correct: 0, wrong: 0 };
+        seeded[key] = {
+          date: key,
+          correct: existing.correct + (attempt.correctCount || 0),
+          wrong: existing.wrong + (attempt.wrongCount || 0),
+        };
+      }
+      await AsyncStorage.setItem(STORAGE_KEYS.DAILY_QUESTION_STATS, JSON.stringify(seeded));
+      return seeded;
+    } catch (e) {
+      return {};
+    }
+  },
+
+  async recordDailyQuestionStats(
+    correctDelta: number,
+    wrongDelta: number,
+    date: Date = new Date()
+  ): Promise<DailyQuestionStat> {
+    const key = formatLocalDateKey(date);
+    const map = await this.getDailyQuestionStats();
+    const current = map[key] ?? { date: key, correct: 0, wrong: 0 };
+    const updated: DailyQuestionStat = {
+      date: key,
+      correct: Math.max(0, current.correct + correctDelta),
+      wrong: Math.max(0, current.wrong + wrongDelta),
+    };
+    map[key] = updated;
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.DAILY_QUESTION_STATS, JSON.stringify(map));
+    } catch (e) {
+      console.error('Error saving daily question stats', e);
+    }
+    return updated;
+  },
+
+  async clearDailyQuestionStats(): Promise<void> {
+    try {
+      await AsyncStorage.removeItem(STORAGE_KEYS.DAILY_QUESTION_STATS);
+    } catch (e) {
+      console.error('Error clearing daily question stats', e);
     }
   },
 

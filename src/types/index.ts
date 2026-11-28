@@ -32,7 +32,7 @@ export interface ExamPeriod {
   periodNumber: number;
   year: number;
   month: string;
-  isFree: boolean; // Son 3 dönem ücretsiz, eskiler Premium
+  isFree: boolean; // En güncel dönem ücretsiz, eskiler Premium
   durationMinutes: number; // 120 veya 150
   questionCount: number; // 100 veya 125
   description: string;
@@ -85,6 +85,14 @@ export interface DailyProgress {
   date: string; // YYYY-MM-DD
   solvedCount: number;
 }
+
+export interface DailyQuestionStat {
+  date: string; // YYYY-MM-DD (local)
+  correct: number;
+  wrong: number;
+}
+
+export type DailyQuestionStatsMap = Record<string, DailyQuestionStat>;
 
 export interface ScoreCalculationResult {
   temelPuan: number; // 0 - 100

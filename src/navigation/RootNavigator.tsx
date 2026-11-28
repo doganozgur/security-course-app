@@ -5,6 +5,7 @@ import { TabNavigator } from './TabNavigator';
 import { ExamSolveScreen } from '../screens/ExamSolveScreen';
 import { ExamResultScreen } from '../screens/ExamResultScreen';
 import { MistakesScreen } from '../screens/MistakesScreen';
+import { ScoreCalculatorScreen } from '../screens/ScoreCalculatorScreen';
 import { FaqScreen } from '../screens/FaqScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { LessonsScreen } from '../screens/LessonsScreen';
@@ -51,6 +52,11 @@ export const RootNavigator = () => {
             }}
           />
           <Stack.Screen name="Mistakes" component={MistakesScreen} />
+          <Stack.Screen
+            name="ScoreCalculator"
+            component={ScoreCalculatorScreen}
+            options={{ title: 'Puan Hesaplama' }}
+          />
           <Stack.Screen name="Faq" component={FaqScreen} />
           <Stack.Screen
             name="Lessons"

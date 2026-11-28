@@ -195,7 +195,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           <TouchableOpacity
             style={[styles.gridCard, { borderLeftColor: colors.secondary }]}
             activeOpacity={0.8}
-            onPress={() => navigation.navigate('ScoreCalculatorTab')}
+            onPress={() => navigation.navigate('ScoreCalculator')}
           >
             <Text style={styles.gridIcon}>🧮</Text>
             <Text style={styles.gridTitle}>Puan Hesapla</Text>

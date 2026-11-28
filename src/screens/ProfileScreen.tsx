@@ -86,6 +86,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
               -stats.totalCorrect,
               -stats.totalWrong
             );
+            await StorageService.clearDailyQuestionStats();
             await loadStats();
             showDialog({
               icon: '✅',
@@ -121,7 +122,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           </View>
           <Text style={styles.vipTitle}>Tüm Çıkmış Sorulara Sınırsız Erişin</Text>
           <Text style={styles.vipSubtitle}>
-            Son 3 dönem herkes için ücretsizdir. Geçmiş 100 dönemin tüm soruları ve detaylı çözümler için VIP pakete geçin.
+            En güncel dönem herkes için ücretsizdir. Geçmiş tüm dönemlerin soruları ve detaylı çözümler için VIP pakete geçin.
           </Text>
           <View style={styles.vipButton}>
             <Text style={styles.vipButtonText}>VIP Paketini İncele (₺149,99)</Text>

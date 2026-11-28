@@ -48,7 +48,13 @@ export const ScoreCalculatorScreen: React.FC<ScoreCalculatorScreenProps> = ({ na
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
       <ScreenHeader
         title="ÖGG Puan Hesaplama"
-        onBack={() => navigation?.navigate('HomeTab')}
+        onBack={() => {
+          if (navigation?.canGoBack?.()) {
+            navigation.goBack();
+          } else {
+            navigation?.navigate('MainTabs', { screen: 'HomeTab' });
+          }
+        }}
       >
         {/* Silahlı / Silahsız Seçimi */}
         <View style={styles.segmentedControl}>
