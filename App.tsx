@@ -1,16 +1,38 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  DefaultTheme,
+  DarkTheme,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { UserProvider, useUser } from './src/context/UserContext';
 import { DialogProvider } from './src/context/DialogContext';
 import { SplashOverlay } from './src/components/SplashOverlay';
+import { PremiumAutoPrompt } from './src/components/PremiumAutoPrompt';
 
 const AppContent = () => {
   const { isDark, colors } = useTheme();
-  const { isLoading } = useUser();
+  const { isLoading, preferences } = useUser();
+  const navigationRef = useNavigationContainerRef<any>();
+  const [currentRouteName, setCurrentRouteName] = useState<string | undefined>(
+    undefined
+  );
+
+  const syncRouteName = useCallback(() => {
+    if (navigationRef.isReady()) {
+      setCurrentRouteName(navigationRef.getCurrentRoute()?.name);
+    }
+  }, [navigationRef]);
+
+  const handleOpenPremium = useCallback(() => {
+    if (!navigationRef.isReady()) return;
+    if (navigationRef.getCurrentRoute()?.name === 'Premium') return;
+    navigationRef.navigate('Premium', { source: 'auto' });
+  }, [navigationRef]);
 
   const navigationTheme = isDark
     ? {
@@ -38,6 +60,9 @@ const AppContent = () => {
 
   return (
     <NavigationContainer
+      ref={navigationRef}
+      onReady={syncRouteName}
+      onStateChange={syncRouteName}
       theme={navigationTheme}
       documentTitle={{
         formatter: (options) =>
@@ -46,6 +71,11 @@ const AppContent = () => {
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <RootNavigator />
+      <PremiumAutoPrompt
+        activeRouteName={currentRouteName}
+        enabled={!isLoading && preferences.hasCompletedOnboarding}
+        onOpenPremium={handleOpenPremium}
+      />
       <SplashOverlay isAppReady={!isLoading} />
     </NavigationContainer>
   );

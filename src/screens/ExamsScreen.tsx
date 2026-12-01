@@ -39,13 +39,13 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
         tone: 'warning',
         title: 'VIP Özel Arşiv',
         message:
-          'Bu sınav arşivi Premium üyelerimize açıktır. En güncel dönemin sınavını tamamen ücretsiz çözebilirsiniz!\n\nTüm çıkmış sorulara ve detaylı çözümlere sınırsız erişmek ister misiniz?',
+          'Bu sınav arşivi Premium üyelerimize açıktır. En güncel dönemin sınavını tamamen ücretsiz çözebilirsiniz!\n\nTek seferlik ödeme ile tüm çıkmış sorulara ve detaylı çözümlere ömür boyu sınırsız erişmek ister misiniz?',
         actions: [
           { label: 'Daha Sonra', variant: 'cancel' },
           {
             label: 'Ayrıcalıkları Gör',
             variant: 'primary',
-            onPress: () => navigation.navigate('ProfileTab'),
+            onPress: () => navigation.navigate('Premium', { source: 'exams' }),
           },
         ],
       });

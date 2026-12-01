@@ -27,7 +27,13 @@ const STORAGE_KEYS = {
   USER_PREFERENCES: '@ogg_user_preferences',
   DAILY_PROGRESS: '@ogg_daily_progress',
   DAILY_QUESTION_STATS: '@ogg_daily_question_stats',
+  PREMIUM_PROMPT_META: '@ogg_premium_prompt_meta',
 };
+
+export interface PremiumPromptMeta {
+  lastShownAt: number | null;
+  shownCount: number;
+}
 
 export const DEFAULT_GAME_PROGRESS: GameProgress = {
   xrayBestScore: 0,
@@ -398,6 +404,42 @@ export const StorageService = {
       );
     } catch (e) {
       console.error('Error saving game progress', e);
+    }
+    return updated;
+  },
+
+  // Otomatik Premium Ayrıcalıkları Gösterim Takibi
+  async getPremiumPromptMeta(): Promise<PremiumPromptMeta> {
+    try {
+      const data = await AsyncStorage.getItem(STORAGE_KEYS.PREMIUM_PROMPT_META);
+      if (!data) return { lastShownAt: null, shownCount: 0 };
+      const parsed = JSON.parse(data);
+      return {
+        lastShownAt:
+          typeof parsed.lastShownAt === 'number' ? parsed.lastShownAt : null,
+        shownCount:
+          typeof parsed.shownCount === 'number' ? parsed.shownCount : 0,
+      };
+    } catch (e) {
+      return { lastShownAt: null, shownCount: 0 };
+    }
+  },
+
+  async markPremiumPromptShown(
+    incrementCount: boolean = true
+  ): Promise<PremiumPromptMeta> {
+    const current = await this.getPremiumPromptMeta();
+    const updated: PremiumPromptMeta = {
+      lastShownAt: Date.now(),
+      shownCount: incrementCount ? current.shownCount + 1 : current.shownCount,
+    };
+    try {
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.PREMIUM_PROMPT_META,
+        JSON.stringify(updated)
+      );
+    } catch (e) {
+      console.error('Error saving premium prompt meta', e);
     }
     return updated;
   },

@@ -13,6 +13,7 @@ import { LessonReaderScreen } from '../screens/LessonReaderScreen';
 import { XrayGameScreen } from '../screens/XrayGameScreen';
 import { ChallengeGameScreen } from '../screens/ChallengeGameScreen';
 import { BallSortGameScreen } from '../screens/BallSortGameScreen';
+import { PremiumScreen } from '../screens/PremiumScreen';
 import { useUser } from '../context/UserContext';
 import { useTheme } from '../context/ThemeContext';
 
@@ -82,6 +83,15 @@ export const RootNavigator = () => {
             name="BallSortGame"
             component={BallSortGameScreen}
             options={{ title: 'Mola Oyunu' }}
+          />
+          <Stack.Screen
+            name="Premium"
+            component={PremiumScreen}
+            options={{
+              title: 'Premium Ayrıcalıkları',
+              presentation: 'modal',
+              animation: 'slide_from_bottom',
+            }}
           />
         </>
       )}

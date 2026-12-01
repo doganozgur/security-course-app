@@ -14,6 +14,7 @@ import { ExamTrack } from '../types';
 import { StorageService, UserStatistics } from '../utils/storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../components/ScreenHeader';
+import { PREMIUM_CONFIG } from '../config/premium';
 import { ThemeToggleSwitch } from '../components/ThemeToggleSwitch';
 
 interface ProfileScreenProps {
@@ -44,28 +45,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   };
 
   const handleUpgradeVIP = () => {
-    showDialog({
-      icon: '👑',
-      tone: 'warning',
-      title: 'VIP Tam Erişim Paketi',
-      message:
-        '• Son 10 yılın tüm çıkmış sınav soruları (100+ dönem)\n• Reklamsız kesintisiz çalışma deneyimi\n• Sınırsız bilgi kartı ve detaylı kanun notları\n• Detaylı yapay zeka başarı analizi\n\nTek seferlik: ₺149,99 (Ömür Boyu Lisans)',
-      actions: [
-        {
-          label: 'Satın Al (RevenueCat)',
-          variant: 'primary',
-          onPress: () => {
-            showDialog({
-              icon: 'ℹ️',
-              tone: 'info',
-              title: 'Bilgi',
-              message: 'RevenueCat uygulama içi satın alma entegrasyonu hazır.',
-            });
-          },
-        },
-        { label: 'Vazgeç', variant: 'cancel' },
-      ],
-    });
+    navigation?.navigate('Premium', { source: 'profile' });
   };
 
   const handleClearData = () => {
@@ -116,16 +96,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
         >
           <View style={styles.vipHeader}>
             <View style={styles.vipTag}>
-              <Text style={styles.vipTagText}>👑 FREEMIUM AYRICALIKLARI</Text>
+              <Text style={styles.vipTagText}>👑 ÖMÜR BOYU VIP ERİŞİM</Text>
             </View>
             <Text style={styles.vipBadge}>VIP</Text>
           </View>
-          <Text style={styles.vipTitle}>Tüm Çıkmış Sorulara Sınırsız Erişin</Text>
+          <Text style={styles.vipTitle}>Tüm Çıkmış Sorulara Ömür Boyu Erişin</Text>
           <Text style={styles.vipSubtitle}>
-            En güncel dönem herkes için ücretsizdir. Geçmiş tüm dönemlerin soruları ve detaylı çözümler için VIP pakete geçin.
+            En güncel dönem herkes için ücretsizdir. Tek seferlik ödeme ile geçmiş ve gelecek tüm dönemlerin sorularına, detaylı çözümlere ömür boyu sınırsız erişin.
           </Text>
           <View style={styles.vipButton}>
-            <Text style={styles.vipButtonText}>VIP Paketini İncele (₺149,99)</Text>
+            <Text style={styles.vipButtonText}>
+              Ömür Boyu VIP İncele ({PREMIUM_CONFIG.priceLabel})
+            </Text>
           </View>
         </TouchableOpacity>
 
