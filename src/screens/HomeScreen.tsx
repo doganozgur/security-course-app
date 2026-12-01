@@ -15,6 +15,7 @@ import { GameProgress } from '../types';
 import { EXAM_PERIODS } from '../data/mockExams';
 import { LESSON_BOOKS } from '../data/lessons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 interface HomeScreenProps {
   navigation: any;
@@ -124,12 +125,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                   : `Hedefe ${remainingToday} soru kaldı`}
               </Text>
             </View>
-            <TouchableOpacity
-              style={styles.dailyGoalBadge}
-              onPress={() => navigation.navigate('ProfileTab')}
-            >
+            <View style={styles.dailyGoalBadge}>
               <Text style={styles.dailyGoalBadgeText}>{trackLabel}</Text>
-            </TouchableOpacity>
+            </View>
           </View>
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${Math.round(dailyRatio * 100)}%` }]} />
@@ -162,49 +160,114 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           </View>
         </TouchableOpacity>
 
-        {/* 4'lü Hızlı Erişim Grid */}
-        <View style={styles.gridContainer}>
+        {/* 4'lü Hızlı Erişim Butonları */}
+        <View style={styles.quickGrid}>
           <TouchableOpacity
-            style={[styles.gridCard, { borderLeftColor: colors.primary }]}
-            activeOpacity={0.8}
+            style={styles.quickBtn}
+            activeOpacity={0.75}
             onPress={() => navigation.navigate('ExamsTab')}
           >
-            <Text style={styles.gridIcon}>📝</Text>
-            <Text style={styles.gridTitle}>Çıkmış Sorular</Text>
-            <Text style={styles.gridSubtitle}>Tüm Dönemler</Text>
+            <View
+              style={[
+                styles.quickBtnIcon,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(59, 130, 246, 0.16)'
+                    : colors.surfaceHighlight,
+                },
+              ]}
+            >
+              <Ionicons name="document-text" size={19} color={colors.primary} />
+            </View>
+            <View style={styles.quickBtnText}>
+              <Text style={styles.quickBtnTitle} numberOfLines={1}>
+                Çıkmış Sorular
+              </Text>
+              <Text style={styles.quickBtnSub} numberOfLines={1}>
+                Tüm Dönemler
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.gridCard, { borderLeftColor: colors.accent }]}
-            activeOpacity={0.8}
+            style={styles.quickBtn}
+            activeOpacity={0.75}
             onPress={() => navigation.navigate('Flashcards')}
           >
-            <Text style={styles.gridIcon}>💡</Text>
-            <Text style={styles.gridTitle}>Bilgi Kartları</Text>
-            <Text style={styles.gridSubtitle}>Hap Bilgiler</Text>
+            <View
+              style={[
+                styles.quickBtnIcon,
+                { backgroundColor: colors.successSurface },
+              ]}
+            >
+              <Ionicons name="bulb" size={19} color={colors.accent} />
+            </View>
+            <View style={styles.quickBtnText}>
+              <Text style={styles.quickBtnTitle} numberOfLines={1}>
+                Bilgi Kartları
+              </Text>
+              <Text style={styles.quickBtnSub} numberOfLines={1}>
+                Hap Bilgiler
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.gridCard, { borderLeftColor: colors.secondary }]}
-            activeOpacity={0.8}
+            style={styles.quickBtn}
+            activeOpacity={0.75}
             onPress={() => navigation.navigate('ScoreCalculator')}
           >
-            <Text style={styles.gridIcon}>🧮</Text>
-            <Text style={styles.gridTitle}>Puan Hesapla</Text>
-            <Text style={styles.gridSubtitle}>Resmi Baraj</Text>
+            <View
+              style={[
+                styles.quickBtnIcon,
+                { backgroundColor: colors.warningSurface },
+              ]}
+            >
+              <Ionicons name="calculator" size={19} color={colors.secondary} />
+            </View>
+            <View style={styles.quickBtnText}>
+              <Text style={styles.quickBtnTitle} numberOfLines={1}>
+                Puan Hesapla
+              </Text>
+              <Text style={styles.quickBtnSub} numberOfLines={1}>
+                Resmi Baraj
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.gridCard, { borderLeftColor: colors.danger }]}
-            activeOpacity={0.8}
+            style={styles.quickBtn}
+            activeOpacity={0.75}
             onPress={() => navigation.navigate('Mistakes')}
           >
-            <View style={styles.wrongCountBadge}>
-              <Text style={styles.wrongBadgeText}>{wrongCount}</Text>
+            <View
+              style={[
+                styles.quickBtnIcon,
+                { backgroundColor: colors.dangerSurface },
+              ]}
+            >
+              <Ionicons name="alert-circle" size={19} color={colors.danger} />
             </View>
-            <Text style={styles.gridIcon}>❌</Text>
-            <Text style={styles.gridTitle}>Hata Defteri</Text>
-            <Text style={styles.gridSubtitle}>Yanlışlarım</Text>
+            <View style={styles.quickBtnText}>
+              <Text style={styles.quickBtnTitle} numberOfLines={1}>
+                Hata Defteri
+              </Text>
+              <Text style={styles.quickBtnSub} numberOfLines={1}>
+                {wrongCount > 0 ? 'Yanlışlarım' : 'Yanlışın yok'}
+              </Text>
+            </View>
+            {wrongCount > 0 ? (
+              <View style={styles.wrongCountBadge}>
+                <Text style={styles.wrongBadgeText}>
+                  {wrongCount > 99 ? '99+' : wrongCount}
+                </Text>
+              </View>
+            ) : (
+              <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
+            )}
           </TouchableOpacity>
         </View>
 
@@ -812,58 +875,65 @@ const createStyles = (colors: ThemeColors) =>
     fontSize: 16,
     marginLeft: 3,
   },
-  gridContainer: {
+  quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: spacing.md,
+    rowGap: spacing.sm + 2,
     marginBottom: spacing.md,
   },
-  gridCard: {
-    width: '48.8%',
+  quickBtn: {
+    width: '48.6%',
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.card,
     borderRadius: 14,
-    padding: spacing.md,
+    paddingVertical: 12,
+    paddingHorizontal: 11,
     borderWidth: 1,
     borderColor: colors.border,
-    borderLeftWidth: 5,
+    gap: 9,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
     shadowRadius: 4,
-    elevation: 1,
-    position: 'relative',
+    elevation: 2,
   },
-  gridIcon: {
-    fontSize: 26,
-    marginBottom: spacing.xs,
+  quickBtnIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
-  gridTitle: {
-    fontSize: 14,
+  quickBtnText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  quickBtnTitle: {
+    fontSize: 13,
     fontWeight: '700',
     color: colors.textPrimary,
   },
-  gridSubtitle: {
+  quickBtnSub: {
     fontSize: 11,
     color: colors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
   wrongCountBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
     backgroundColor: colors.danger,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
   },
   wrongBadgeText: {
     color: '#FFFFFF',
     fontSize: 10,
-    fontWeight: 'bold',
+    fontWeight: '800',
   },
   statsCard: {
     backgroundColor: colors.card,
