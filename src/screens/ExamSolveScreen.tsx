@@ -12,9 +12,12 @@ import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
 import { useDialog } from '../context/DialogContext';
 import { MOCK_QUESTIONS, EXAM_PERIODS } from '../data/mockExams';
-import { Question, UserExamAttempt } from '../types';
+import { getQuestionsByCategory } from '../data/topicQuestions';
+import { CATEGORIES } from '../data/categories';
+import { Question, QuestionCategory, UserExamAttempt } from '../types';
 import { StorageService } from '../utils/storage';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 interface ExamSolveScreenProps {
   route: any;
@@ -30,27 +33,46 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
   const { preferences, recordSolvedQuestions } = useUser();
   const { showDialog } = useDialog();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { examId = 'ogg-105', mode = 'real' } = route.params || {};
+  const {
+    examId = 'ogg-105',
+    category,
+  } = (route.params || {}) as {
+    examId?: string;
+    category?: QuestionCategory;
+  };
+
+  const isTopicMode = Boolean(category);
 
   const examInfo = EXAM_PERIODS.find((e) => e.id === examId) || EXAM_PERIODS[0];
-  const rawQuestions: Question[] = MOCK_QUESTIONS[examId] || MOCK_QUESTIONS['ogg-105'];
+  const topicMeta = category ? CATEGORIES[category] : null;
+
   const questions: Question[] = useMemo(() => {
+    if (category) {
+      return getQuestionsByCategory(category);
+    }
+    const rawQuestions: Question[] =
+      MOCK_QUESTIONS[examId] || MOCK_QUESTIONS['ogg-105'];
     if (preferences.examType === 'silahsiz') {
       const nonWeapon = rawQuestions.filter((q) => !q.isWeaponQuestion);
       return nonWeapon.length > 0 ? nonWeapon : rawQuestions;
     }
     return rawQuestions;
-  }, [rawQuestions, preferences.examType]);
+  }, [category, examId, preferences.examType]);
 
-  const effectiveDurationMinutes =
-    preferences.examType === 'silahsiz' || !examInfo.hasWeaponSection ? 120 : 150;
+  const effectiveDurationMinutes = isTopicMode
+    ? Math.max(10, questions.length * 2)
+    : preferences.examType === 'silahsiz' || !examInfo.hasWeaponSection
+      ? 120
+      : 150;
+
+  const attemptExamId = isTopicMode && category ? `topic-${category}` : examInfo.id;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D' | 'E'>>({});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [remainingSeconds, setRemainingSeconds] = useState(effectiveDurationMinutes * 60);
   const [isGridModalVisible, setIsGridModalVisible] = useState(false);
-  const [showExplanation, setShowExplanation] = useState(false);
+  const [isExplanationExpanded, setIsExplanationExpanded] = useState(false);
 
   const timerRef = useRef<any>(null);
 
@@ -88,6 +110,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
       ...prev,
       [currentQuestion.id]: key,
     }));
+    setIsExplanationExpanded(false);
 
     // Yanlış cevap verildiğinde anında Hata Defterine ekle
     if (key !== currentQuestion.correctAnswer) {
@@ -95,10 +118,6 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     } else {
       // Doğru cevaba değiştirilirse hata defterinden kaldır
       await StorageService.removeWrongQuestion(currentQuestion.id);
-    }
-
-    if (mode === 'practice') {
-      setShowExplanation(true);
     }
   };
 
@@ -148,7 +167,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
 
     const attempt: UserExamAttempt = {
       id: `attempt-${Date.now()}`,
-      examId: examInfo.id,
+      examId: attemptExamId,
       date: new Date().toLocaleDateString('tr-TR'),
       userAnswers,
       flaggedQuestionIds: Array.from(flaggedIds),
@@ -185,7 +204,9 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     if (wrongQuestions.length > 0) {
       await StorageService.addWrongQuestions(wrongQuestions);
     }
-    navigation.navigate('MainTabs', { screen: 'HomeTab' });
+    navigation.navigate('MainTabs', {
+      screen: isTopicMode ? 'ExamsTab' : 'HomeTab',
+    });
   };
 
   const handleExit = () => {
@@ -263,11 +284,13 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
       {/* İlerleme ve Soru İndikatörü */}
       <View style={styles.progressContainer}>
         <View style={styles.progressRow}>
-          <Text style={styles.questionIndexText}>
+          <Text style={styles.questionIndexText} numberOfLines={1}>
             Soru {currentIndex + 1} / {questions.length}
-            {currentQuestion.isWeaponQuestion && (
+            {topicMeta ? (
+              <Text style={styles.weaponBadgeText}> • {topicMeta.name}</Text>
+            ) : currentQuestion.isWeaponQuestion ? (
               <Text style={styles.weaponBadgeText}> (Silah Bilgisi)</Text>
-            )}
+            ) : null}
           </Text>
 
           <View style={styles.toolRow}>
@@ -312,18 +335,29 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
         <View style={styles.optionsContainer}>
           {currentQuestion.options.map((option) => {
             const isSelected = selectedAnswer === option.key;
+            const hasAnswered = Boolean(selectedAnswer);
+            const isCorrectOption = option.key === currentQuestion.correctAnswer;
+            const isWrongSelected = hasAnswered && isSelected && !isCorrectOption;
+            const isCorrectHighlighted = hasAnswered && isCorrectOption;
+
             let optionStyle: any = styles.optionCard;
             let textStyle: any = styles.optionText;
+            let circleStyle: any = styles.optionKeyCircle;
+            let keyTextStyle: any = styles.optionKeyText;
 
-            if (mode === 'practice' && showExplanation) {
-              if (option.key === currentQuestion.correctAnswer) {
-                optionStyle = [styles.optionCard, styles.optionCorrect];
-              } else if (isSelected) {
-                optionStyle = [styles.optionCard, styles.optionWrong];
-              }
+            if (isCorrectHighlighted) {
+              optionStyle = [styles.optionCard, styles.optionCorrect];
+              circleStyle = [styles.optionKeyCircle, styles.optionKeyCircleCorrect];
+              keyTextStyle = [styles.optionKeyText, styles.optionKeyTextSelected];
+            } else if (isWrongSelected) {
+              optionStyle = [styles.optionCard, styles.optionWrong];
+              circleStyle = [styles.optionKeyCircle, styles.optionKeyCircleWrong];
+              keyTextStyle = [styles.optionKeyText, styles.optionKeyTextSelected];
             } else if (isSelected) {
               optionStyle = [styles.optionCard, styles.optionSelected];
               textStyle = [styles.optionText, styles.optionTextSelected];
+              circleStyle = [styles.optionKeyCircle, styles.optionKeyCircleSelected];
+              keyTextStyle = [styles.optionKeyText, styles.optionKeyTextSelected];
             }
 
             return (
@@ -333,20 +367,8 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
                 activeOpacity={0.75}
                 onPress={() => handleSelectOption(option.key)}
               >
-                <View
-                  style={[
-                    styles.optionKeyCircle,
-                    isSelected && styles.optionKeyCircleSelected,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.optionKeyText,
-                      isSelected && styles.optionKeyTextSelected,
-                    ]}
-                  >
-                    {option.key}
-                  </Text>
+                <View style={circleStyle}>
+                  <Text style={keyTextStyle}>{option.key}</Text>
                 </View>
                 <Text style={textStyle}>{option.text}</Text>
               </TouchableOpacity>
@@ -354,13 +376,47 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
           })}
         </View>
 
-        {/* Pratik Modu Açıklaması */}
-        {mode === 'practice' && showExplanation && currentQuestion.explanation && (
-          <View style={styles.explanationBox}>
-            <Text style={styles.explanationTitle}>💡 Çözüm & Kanun Notu:</Text>
-            <Text style={styles.explanationText}>{currentQuestion.explanation}</Text>
-          </View>
-        )}
+        {/* Yanlış Cevapta Kompakt Açılır/Kapanır Açıklama */}
+        {selectedAnswer &&
+          selectedAnswer !== currentQuestion.correctAnswer &&
+          currentQuestion.explanation && (
+            <TouchableOpacity
+              style={styles.explanationBox}
+              activeOpacity={0.85}
+              onPress={() => setIsExplanationExpanded((prev) => !prev)}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isExplanationExpanded ? 'Açıklamayı daralt' : 'Açıklamanın devamını göster'
+              }
+            >
+              <View style={styles.explanationHeader}>
+                <View style={styles.explanationTitleRow}>
+                  <Ionicons
+                    name="bulb-outline"
+                    size={15}
+                    color={colors.danger}
+                  />
+                  <Text style={styles.explanationTitle}>
+                    Doğru Cevap: {currentQuestion.correctAnswer} • Açıklama
+                  </Text>
+                </View>
+                <View style={styles.explanationToggleBtn}>
+                  <Ionicons
+                    name={isExplanationExpanded ? 'chevron-up' : 'chevron-down'}
+                    size={16}
+                    color={colors.danger}
+                  />
+                </View>
+              </View>
+              <Text
+                style={styles.explanationText}
+                numberOfLines={isExplanationExpanded ? undefined : 1}
+                ellipsizeMode="tail"
+              >
+                {currentQuestion.explanation}
+              </Text>
+            </TouchableOpacity>
+          )}
       </ScrollView>
 
       {/* Alt Gezinme Butonları */}
@@ -370,7 +426,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
           disabled={currentIndex === 0}
           onPress={() => {
             setCurrentIndex((prev) => prev - 1);
-            setShowExplanation(false);
+            setIsExplanationExpanded(false);
           }}
         >
           <Text style={styles.navButtonText}>← Önceki Soru</Text>
@@ -385,7 +441,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
           onPress={() => {
             if (currentIndex < questions.length - 1) {
               setCurrentIndex((prev) => prev + 1);
-              setShowExplanation(false);
+              setIsExplanationExpanded(false);
             } else {
               confirmFinish();
             }
@@ -426,7 +482,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
                       ]}
                       onPress={() => {
                         setCurrentIndex(idx);
-                        setShowExplanation(false);
+                        setIsExplanationExpanded(false);
                         setIsGridModalVisible(false);
                       }}
                     >
@@ -632,6 +688,12 @@ const createStyles = (colors: ThemeColors) =>
   optionKeyCircleSelected: {
     backgroundColor: colors.primary,
   },
+  optionKeyCircleCorrect: {
+    backgroundColor: colors.accent,
+  },
+  optionKeyCircleWrong: {
+    backgroundColor: colors.danger,
+  },
   optionKeyText: {
     fontSize: 13,
     fontWeight: 'bold',
@@ -651,21 +713,42 @@ const createStyles = (colors: ThemeColors) =>
     color: colors.primary,
   },
   explanationBox: {
-    backgroundColor: colors.surfaceHighlight,
-    padding: spacing.md,
+    backgroundColor: colors.dangerSurface,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.primary,
+    borderWidth: 1,
+    borderColor: colors.dangerLight,
+    borderLeftWidth: 3.5,
+    borderLeftColor: colors.danger,
     marginTop: spacing.xs,
   },
-  explanationTitle: {
-    fontSize: 13,
-    fontWeight: 'bold',
-    color: colors.primary,
+  explanationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 4,
   },
+  explanationTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    flex: 1,
+  },
+  explanationTitle: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: colors.danger,
+  },
+  explanationToggleBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   explanationText: {
-    fontSize: 13,
+    fontSize: 12.5,
     color: colors.textPrimary,
     lineHeight: 18,
   },

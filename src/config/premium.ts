@@ -15,4 +15,6 @@ export const PREMIUM_CONFIG = {
   autoPromptIntervalMinutes: 1,
   /** Zamanlayıcı kontrol periyodu (milisaniye) */
   promptCheckTickMs: 5000,
+  /** Konu bazlı çalışmada ücretsiz açılacak ilk kategori sayısı (örn. 1, 2, 3 veya 10) */
+  freeTopicCount: 1,
 } as const;
