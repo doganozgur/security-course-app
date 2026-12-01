@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 
@@ -22,7 +23,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   title,
   subtitle,
   onBack,
-  backLabel = '← Geri',
+  backLabel = 'Geri',
   rightElement,
   children,
   fullBleedChildren = false,
@@ -30,6 +31,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const cleanBackLabel = backLabel.replace(/^←\s*/, '');
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.md }]}>
@@ -41,9 +43,15 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
             activeOpacity={0.75}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
-            accessibilityLabel={backLabel}
+            accessibilityLabel={cleanBackLabel}
           >
-            <Text style={styles.backButtonText}>{backLabel}</Text>
+            <Ionicons
+              name="arrow-back"
+              size={16}
+              color={colors.textPrimary}
+              style={styles.backIcon}
+            />
+            <Text style={styles.backButtonText}>{cleanBackLabel}</Text>
           </TouchableOpacity>
         )}
 
@@ -91,11 +99,20 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 18,
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
+    },
+    backIcon: {
+      lineHeight: 16,
+      includeFontPadding: false,
     },
     backButtonText: {
       fontSize: 14,
+      lineHeight: 18,
       fontWeight: '700',
       color: colors.textPrimary,
+      includeFontPadding: false,
+      textAlignVertical: 'center',
     },
     titleWrap: {
       flex: 1,

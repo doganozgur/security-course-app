@@ -7,6 +7,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { MOCK_QUESTIONS } from '../data/mockExams';
@@ -242,8 +243,16 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
           style={styles.backButton}
           onPress={() => navigation.goBack()}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Çık"
         >
-          <Text style={styles.backButtonText}>← Çık</Text>
+          <Ionicons
+            name="arrow-back"
+            size={15}
+            color={colors.primary}
+            style={styles.backIcon}
+          />
+          <Text style={styles.backButtonText}>Çık</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>⚔️ Rakiplerine Meydan Oku</Text>
         <View style={styles.winBadge}>
@@ -493,15 +502,26 @@ const createStyles = (colors: ThemeColors) =>
       borderBottomColor: colors.border,
     },
     backButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
       paddingVertical: 6,
       paddingHorizontal: 10,
       borderRadius: 8,
       backgroundColor: colors.surfaceMuted,
     },
+    backIcon: {
+      lineHeight: 15,
+      includeFontPadding: false,
+    },
     backButtonText: {
       fontSize: 13,
+      lineHeight: 17,
       fontWeight: '700',
       color: colors.primary,
+      includeFontPadding: false,
+      textAlignVertical: 'center',
     },
     headerTitle: {
       fontSize: 15.5,
