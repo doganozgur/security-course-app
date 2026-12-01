@@ -122,16 +122,6 @@ export const StudyPlanScreen: React.FC<StudyPlanScreenProps> = ({
         title="Eğitim"
         subtitle={`${EXAM_TRACK_LABELS[preferences.examType]} • ${allModules.length} Ders`}
         onBack={() => navigation.navigate('HomeTab')}
-        rightElement={
-          <TouchableOpacity
-            style={styles.headerCardsBtn}
-            activeOpacity={0.75}
-            onPress={() => navigation.navigate('Flashcards')}
-          >
-            <Ionicons name="bulb-outline" size={15} color={colors.gold} />
-            <Text style={styles.headerCardsBtnText}>Kartlar</Text>
-          </TouchableOpacity>
-        }
       />
 
       <ScrollView

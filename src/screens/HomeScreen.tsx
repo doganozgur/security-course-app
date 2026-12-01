@@ -39,6 +39,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   });
 
   const [wrongCount, setWrongCount] = useState(0);
+  const [favoriteCount, setFavoriteCount] = useState(0);
   const [completedChapterIds, setCompletedChapterIds] = useState<string[]>([]);
   const [gameProgress, setGameProgress] = useState<GameProgress>(DEFAULT_GAME_PROGRESS);
 
@@ -48,6 +49,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       setStats(userStats);
       const wrongs = await StorageService.getWrongQuestions();
       setWrongCount(wrongs.length);
+      const favorites = await StorageService.getFavoriteQuestions();
+      setFavoriteCount(favorites.length);
       const completed = await StorageService.getCompletedChapterIds();
       setCompletedChapterIds(completed);
       const games = await StorageService.getGameProgress();
@@ -176,12 +179,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('ExamsTab')}
           />
           <QuickActionCard
-            icon="bulb"
+            icon="bookmark"
             iconColor={colors.accent}
             iconBg={colors.successSurface}
-            title="Bilgi Kartları"
-            subtitle="Hap Bilgiler"
-            onPress={() => navigation.navigate('Flashcards')}
+            title="Kaydettiklerim"
+            subtitle={favoriteCount > 0 ? `${favoriteCount} kayıtlı soru` : 'Kayıtlı sorular'}
+            onPress={() => navigation.navigate('Favorites')}
           />
           <QuickActionCard
             icon="calculator"

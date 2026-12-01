@@ -46,7 +46,7 @@ const PREMIUM_FEATURES = [
     color: '#F59E0B',
     bgLight: '#FFFBEB',
     bgDark: 'rgba(245, 158, 11, 0.16)',
-    title: 'Detaylı Kanun Çözümleri & Kartlar',
+    title: 'Detaylı Kanun Çözümleri & İpuçları',
     desc: 'Her sorunun neden doğru veya yanlış olduğunu madde referansıyla öğren',
   },
   {
@@ -71,7 +71,7 @@ const COMPARISON_ROWS = [
   { label: 'En güncel dönem deneme sınavı', free: true, vip: true },
   { label: 'Son 10 yılın tüm çıkmış sınavları', free: false, vip: true },
   { label: 'Detaylı kanun maddeli açıklamalar', free: false, vip: true },
-  { label: 'Sınırsız hap bilgi kartı & arşiv', free: false, vip: true },
+  { label: '11 ders & 51 bölüm tam konu kitabı', free: false, vip: true },
   { label: 'Reklamsız kesintisiz çalışma', free: false, vip: true },
   { label: 'Ömür boyu tek ödeme (abonelik yok)', free: false, vip: true },
 ];
@@ -354,16 +354,16 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
             </View>
           </View>
 
-          {/* Kart 3: Uygulamalı Oyunlar & Kartlar */}
+          {/* Kart 3: Uygulamalı Oyunlar & Konu Kitabı */}
           <View style={styles.previewCard}>
             <View style={styles.previewHeader}>
               <Ionicons name="game-controller-outline" size={18} color={colors.secondary} />
               <Text style={[styles.previewTitle, { color: colors.gold }]}>
-                X-Ray & Bilgi Kartları
+                X-Ray & Bilgi Düellosu
               </Text>
             </View>
             <Text style={styles.previewDesc}>
-              X-Ray bagaj kontrolü, rakip düellosu ve hap bilgi kartlarıyla sıkılmadan kalıcı öğren.
+              X-Ray bagaj kontrolü, rakip düellosu ve mola oyunuyla sıkılmadan kalıcı öğren.
             </Text>
             <View style={styles.miniMockBox}>
               <View style={styles.miniChipRow}>
@@ -378,8 +378,8 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
               </View>
               <View style={styles.miniChipRow}>
                 <View style={[styles.miniChip, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
-                  <Ionicons name="bulb" size={13} color={colors.accent} />
-                  <Text style={styles.miniChipText}>Hap Kartlar</Text>
+                  <Ionicons name="color-palette" size={13} color={colors.accent} />
+                  <Text style={styles.miniChipText}>Mola Oyunu</Text>
                 </View>
                 <View style={[styles.miniChip, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
                   <Ionicons name="book" size={13} color={colors.primary} />

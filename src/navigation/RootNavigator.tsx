@@ -5,6 +5,7 @@ import { TabNavigator } from './TabNavigator';
 import { ExamSolveScreen } from '../screens/ExamSolveScreen';
 import { ExamResultScreen } from '../screens/ExamResultScreen';
 import { MistakesScreen } from '../screens/MistakesScreen';
+import { FavoritesScreen } from '../screens/FavoritesScreen';
 import { ScoreCalculatorScreen } from '../screens/ScoreCalculatorScreen';
 import { FaqScreen } from '../screens/FaqScreen';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
@@ -14,7 +15,6 @@ import { XrayGameScreen } from '../screens/XrayGameScreen';
 import { ChallengeGameScreen } from '../screens/ChallengeGameScreen';
 import { BallSortGameScreen } from '../screens/BallSortGameScreen';
 import { PremiumScreen } from '../screens/PremiumScreen';
-import { FlashcardsScreen } from '../screens/FlashcardsScreen';
 import { useUser } from '../context/UserContext';
 import { useTheme } from '../context/ThemeContext';
 
@@ -55,6 +55,11 @@ export const RootNavigator = () => {
           />
           <Stack.Screen name="Mistakes" component={MistakesScreen} />
           <Stack.Screen
+            name="Favorites"
+            component={FavoritesScreen}
+            options={{ title: 'Kaydettiklerim' }}
+          />
+          <Stack.Screen
             name="ScoreCalculator"
             component={ScoreCalculatorScreen}
             options={{ title: 'Puan Hesaplama' }}
@@ -69,11 +74,6 @@ export const RootNavigator = () => {
             name="LessonReader"
             component={LessonReaderScreen}
             options={{ title: 'Konu Kitabı' }}
-          />
-          <Stack.Screen
-            name="Flashcards"
-            component={FlashcardsScreen}
-            options={{ title: 'Hap Bilgi Kartları' }}
           />
           <Stack.Screen
             name="XrayGame"

@@ -81,6 +81,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D' | 'E'>>({});
   const [reportedIds, setReportedIds] = useState<Set<string>>(new Set());
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [remainingSeconds, setRemainingSeconds] = useState(effectiveDurationMinutes * 60);
   const [isGridModalVisible, setIsGridModalVisible] = useState(false);
   const [isExplanationExpanded, setIsExplanationExpanded] = useState(false);
@@ -107,7 +108,36 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    let mounted = true;
+    StorageService.getFavoriteQuestions().then((favs) => {
+      if (mounted) {
+        setFavoriteIds(new Set(favs.map((q) => q.id)));
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const currentQuestion = questions[currentIndex];
+  const isCurrentFavorite = Boolean(
+    currentQuestion && favoriteIds.has(currentQuestion.id)
+  );
+
+  const handleToggleFavorite = async () => {
+    if (!currentQuestion) return;
+    const isNowFav = await StorageService.toggleFavorite(currentQuestion);
+    setFavoriteIds((prev) => {
+      const next = new Set(prev);
+      if (isNowFav) {
+        next.add(currentQuestion.id);
+      } else {
+        next.delete(currentQuestion.id);
+      }
+      return next;
+    });
+  };
 
   const formatTimer = (secs: number) => {
     const hours = Math.floor(secs / 3600);
@@ -298,7 +328,12 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
 
         {/* Sayaç */}
         <View style={styles.timerContainer}>
-          <Text style={styles.timerIcon}>⏱️</Text>
+          <Ionicons
+            name="time-outline"
+            size={16}
+            color={remainingSeconds < 600 ? colors.danger : colors.textSecondary}
+            style={{ marginRight: 5 }}
+          />
           <Text
             style={[
               styles.timerText,
@@ -309,8 +344,34 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
           </Text>
         </View>
 
-        {/* Başlığı ortalı tutmak için sağ dengeleyici */}
-        <View style={{ width: 75 }} />
+        {/* Favori Butonu */}
+        <TouchableOpacity
+          onPress={handleToggleFavorite}
+          activeOpacity={0.75}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isCurrentFavorite ? 'Kayıtlardan çıkar' : 'Soruyu kaydet'
+          }
+          style={[
+            styles.favoriteButton,
+            isCurrentFavorite && styles.favoriteButtonActive,
+          ]}
+        >
+          <Ionicons
+            name={isCurrentFavorite ? 'bookmark' : 'bookmark-outline'}
+            size={15}
+            color={isCurrentFavorite ? colors.secondary : colors.textSecondary}
+          />
+          <Text
+            style={[
+              styles.favoriteButtonText,
+              isCurrentFavorite && styles.favoriteButtonTextActive,
+            ]}
+          >
+            {isCurrentFavorite ? 'Kayıtlı' : 'Kaydet'}
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* İlerleme ve Soru İndikatörü */}
@@ -692,6 +753,29 @@ const createStyles = (colors: ThemeColors) =>
     color: colors.textSecondary,
     fontWeight: '700',
     fontSize: 14,
+  },
+  favoriteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.surfaceMuted,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  favoriteButtonActive: {
+    backgroundColor: colors.warningSurface,
+    borderColor: 'rgba(245, 158, 11, 0.35)',
+  },
+  favoriteButtonText: {
+    color: colors.textSecondary,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  favoriteButtonTextActive: {
+    color: colors.gold,
   },
   timerContainer: {
     flexDirection: 'row',
