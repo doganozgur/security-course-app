@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, ComponentProps } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { StorageService } from '../utils/storage';
@@ -57,28 +57,51 @@ const XRAY_COLOR_META: Record<
   },
 };
 
+type MciName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+
+const XRAY_ITEM_ICONS: Record<string, MciName> = {
+  s1: 'food-apple',
+  s2: 'book-open-variant',
+  s3: 'tshirt-crew',
+  s4: 'laptop',
+  s5: 'cellphone',
+  s6: 'headphones',
+  s7: 'key-variant',
+  s8: 'glasses',
+  s9: 'umbrella',
+  s10: 'bottle-soda-classic',
+  p1: 'pistol',
+  p2: 'knife-military',
+  p3: 'bomb',
+  p4: 'package-variant-closed',
+  p5: 'flash-alert',
+  p6: 'cube',
+  p7: 'spray',
+  p8: 'axe',
+};
+
 const SAFE_ITEMS: XrayItem[] = [
-  { id: 's1', name: 'Elma / Yiyecek', emoji: '🍎', colorType: 'organic', isProhibited: false, reason: 'Gıda maddesi (organik) güvenlidir.' },
-  { id: 's2', name: 'Kitap / Defter', emoji: '📘', colorType: 'organic', isProhibited: false, reason: 'Kâğıt ürünler (organik) güvenlidir.' },
-  { id: 's3', name: 'Kıyafet', emoji: '👕', colorType: 'organic', isProhibited: false, reason: 'Tekstil (organik) güvenlidir.' },
-  { id: 's4', name: 'Dizüstü Bilgisayar', emoji: '💻', colorType: 'mixed', isProhibited: false, reason: 'Elektronik cihaz (karışık/yeşil) güvenlidir.' },
-  { id: 's5', name: 'Cep Telefonu', emoji: '📱', colorType: 'mixed', isProhibited: false, reason: 'Elektronik cihaz (karışık/yeşil) güvenlidir.' },
-  { id: 's6', name: 'Kulaklık', emoji: '🎧', colorType: 'mixed', isProhibited: false, reason: 'Kişisel elektronik cihaz güvenlidir.' },
-  { id: 's7', name: 'Anahtarlık', emoji: '🔑', colorType: 'inorganic', isProhibited: false, reason: 'Standart anahtarlık güvenlidir.' },
-  { id: 's8', name: 'Gözlük', emoji: '👓', colorType: 'mixed', isProhibited: false, reason: 'Cam/plastik gözlük güvenlidir.' },
-  { id: 's9', name: 'Şemsiye', emoji: '☂️', colorType: 'mixed', isProhibited: false, reason: 'Katlanır şemsiye güvenlidir.' },
-  { id: 's10', name: 'Su Şişesi', emoji: '🧴', colorType: 'organic', isProhibited: false, reason: 'Sıvı/plastik şişe (organik) güvenlidir.' },
+  { id: 's1', name: 'Elma / Yiyecek', emoji: 's1', colorType: 'organic', isProhibited: false, reason: 'Gıda maddesi (organik) güvenlidir.' },
+  { id: 's2', name: 'Kitap / Defter', emoji: 's2', colorType: 'organic', isProhibited: false, reason: 'Kâğıt ürünler (organik) güvenlidir.' },
+  { id: 's3', name: 'Kıyafet', emoji: 's3', colorType: 'organic', isProhibited: false, reason: 'Tekstil (organik) güvenlidir.' },
+  { id: 's4', name: 'Dizüstü Bilgisayar', emoji: 's4', colorType: 'mixed', isProhibited: false, reason: 'Elektronik cihaz (karışık/yeşil) güvenlidir.' },
+  { id: 's5', name: 'Cep Telefonu', emoji: 's5', colorType: 'mixed', isProhibited: false, reason: 'Elektronik cihaz (karışık/yeşil) güvenlidir.' },
+  { id: 's6', name: 'Kulaklık', emoji: 's6', colorType: 'mixed', isProhibited: false, reason: 'Kişisel elektronik cihaz güvenlidir.' },
+  { id: 's7', name: 'Anahtarlık', emoji: 's7', colorType: 'inorganic', isProhibited: false, reason: 'Standart anahtarlık güvenlidir.' },
+  { id: 's8', name: 'Gözlük', emoji: 's8', colorType: 'mixed', isProhibited: false, reason: 'Cam/plastik gözlük güvenlidir.' },
+  { id: 's9', name: 'Şemsiye', emoji: 's9', colorType: 'mixed', isProhibited: false, reason: 'Katlanır şemsiye güvenlidir.' },
+  { id: 's10', name: 'Su Şişesi', emoji: 's10', colorType: 'organic', isProhibited: false, reason: 'Sıvı/plastik şişe (organik) güvenlidir.' },
 ];
 
 const PROHIBITED_ITEMS: XrayItem[] = [
-  { id: 'p1', name: 'Tabanca', emoji: '🔫', colorType: 'inorganic', isProhibited: true, reason: 'Ateşli silah (Mavi/İnorganik) kesinlikle yasaklıdır!' },
-  { id: 'p2', name: 'Sustalı Bıçak', emoji: '🔪', colorType: 'inorganic', isProhibited: true, reason: 'Kesici-delici alet (Mavi/İnorganik) yasaklıdır!' },
-  { id: 'p3', name: 'Patlayıcı Düzenek (C4)', emoji: '💣', colorType: 'organic', isProhibited: true, reason: 'Patlayıcı madde X-Ray’de TURUNCU (organik) görünür ve yasaklıdır!' },
-  { id: 'p4', name: 'Uyuşturucu Paketi', emoji: '📦', colorType: 'organic', isProhibited: true, reason: 'Şüpheli organik paket (Turuncu) yasaklı madde riski taşır!' },
-  { id: 'p5', name: 'Kablolu Şüpheli Cihaz', emoji: '🧨', colorType: 'mixed', isProhibited: true, reason: 'Kablolu el yapımı düzenek (Yeşil/Karışık) tehlikelidir!' },
-  { id: 'p6', name: 'Kurşun Zırhlı Kutu', emoji: '⬛', colorType: 'opaque', isProhibited: true, reason: 'X-ışınının geçemediği siyah/opak cisimler mutlaka fiziki kontrole alınmalıdır!' },
-  { id: 'p7', name: 'Biber Gazı / Yanıcı Sprey', emoji: '🧯', colorType: 'inorganic', isProhibited: true, reason: 'Basınçlı savunma/yanıcı sprey tesise sokulamaz!' },
-  { id: 'p8', name: 'Balta / Kesici Alet', emoji: '🪓', colorType: 'inorganic', isProhibited: true, reason: 'Ağır kesici metal alet (Mavi/İnorganik) yasaklıdır!' },
+  { id: 'p1', name: 'Tabanca', emoji: 'p1', colorType: 'inorganic', isProhibited: true, reason: 'Ateşli silah (Mavi/İnorganik) kesinlikle yasaklıdır!' },
+  { id: 'p2', name: 'Sustalı Bıçak', emoji: 'p2', colorType: 'inorganic', isProhibited: true, reason: 'Kesici-delici alet (Mavi/İnorganik) yasaklıdır!' },
+  { id: 'p3', name: 'Patlayıcı Düzenek (C4)', emoji: 'p3', colorType: 'organic', isProhibited: true, reason: 'Patlayıcı madde X-Ray’de TURUNCU (organik) görünür ve yasaklıdır!' },
+  { id: 'p4', name: 'Uyuşturucu Paketi', emoji: 'p4', colorType: 'organic', isProhibited: true, reason: 'Şüpheli organik paket (Turuncu) yasaklı madde riski taşır!' },
+  { id: 'p5', name: 'Kablolu Şüpheli Cihaz', emoji: 'p5', colorType: 'mixed', isProhibited: true, reason: 'Kablolu el yapımı düzenek (Yeşil/Karışık) tehlikelidir!' },
+  { id: 'p6', name: 'Kurşun Zırhlı Kutu', emoji: 'p6', colorType: 'opaque', isProhibited: true, reason: 'X-ışınının geçemediği siyah/opak cisimler mutlaka fiziki kontrole alınmalıdır!' },
+  { id: 'p7', name: 'Biber Gazı / Yanıcı Sprey', emoji: 'p7', colorType: 'inorganic', isProhibited: true, reason: 'Basınçlı savunma/yanıcı sprey tesise sokulamaz!' },
+  { id: 'p8', name: 'Balta / Kesici Alet', emoji: 'p8', colorType: 'inorganic', isProhibited: true, reason: 'Ağır kesici metal alet (Mavi/İnorganik) yasaklıdır!' },
 ];
 
 interface BagRound {
@@ -263,9 +286,13 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
           />
           <Text style={styles.backButtonText}>Çık</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>📡 X-Ray Kontrol Oyunu</Text>
-        <View style={styles.bestBadge}>
-          <Text style={styles.bestBadgeText}>🏆 {bestScore}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Ionicons name="scan" size={17} color="#14B8A6" />
+          <Text style={styles.headerTitle}>X-Ray Kontrol Oyunu</Text>
+        </View>
+        <View style={[styles.bestBadge, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+          <Ionicons name="trophy" size={13} color={colors.gold} />
+          <Text style={styles.bestBadgeText}>{bestScore}</Text>
         </View>
       </View>
 
@@ -303,7 +330,7 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
 
         {gameState === 'ready' && (
           <View style={styles.introCard}>
-            <Text style={styles.introEmoji}>🛂</Text>
+            <Ionicons name="scan-circle" size={52} color="#14B8A6" style={{ marginBottom: 8 }} />
             <Text style={styles.introTitle}>X-Ray Operatörlüğüne Hazır mısın?</Text>
             <Text style={styles.introDesc}>
               Konveyör bandından geçen bagajları 12 saniye içinde incele. Yasaklı
@@ -331,16 +358,29 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
               </View>
               <View style={styles.hudBox}>
                 <Text style={styles.hudLabel}>SERİ</Text>
-                <Text style={[styles.hudValue, { color: colors.secondary }]}>
-                  {combo > 0 ? `🔥 x${combo}` : '—'}
-                </Text>
+                {combo > 0 ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                    <Ionicons name="flame" size={16} color={colors.secondary} />
+                    <Text style={[styles.hudValue, { color: colors.secondary }]}>
+                      x{combo}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.hudValue, { color: colors.secondary }]}>—</Text>
+                )}
               </View>
               <View style={styles.hudBox}>
                 <Text style={styles.hudLabel}>CAN</Text>
-                <Text style={styles.hudValue}>
-                  {'❤️'.repeat(lives)}
-                  {'🖤'.repeat(Math.max(0, 3 - lives))}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  {[0, 1, 2].map((i) => (
+                    <Ionicons
+                      key={i}
+                      name={i < lives ? 'heart' : 'heart-outline'}
+                      size={16}
+                      color={i < lives ? colors.danger : colors.textMuted}
+                    />
+                  ))}
+                </View>
               </View>
             </View>
 
@@ -386,7 +426,12 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
                           },
                         ]}
                       >
-                        <Text style={styles.xrayItemEmoji}>{item.emoji}</Text>
+                        <MaterialCommunityIcons
+                          name={XRAY_ITEM_ICONS[item.id] ?? 'help-circle'}
+                          size={26}
+                          color={meta.text}
+                          style={{ marginBottom: 4 }}
+                        />
                         <Text style={[styles.xrayItemName, { color: meta.text }]}>
                           {item.name}
                         </Text>
@@ -405,11 +450,16 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
               <View
                 style={[
                   styles.feedbackBox,
+                  { flexDirection: 'row', alignItems: 'center', gap: 8 },
                   feedback.correct ? styles.feedbackSuccess : styles.feedbackError,
                 ]}
               >
-                <Text style={styles.feedbackText}>
-                  {feedback.correct ? '✅ ' : '❌ '}
+                <Ionicons
+                  name={feedback.correct ? 'checkmark-circle' : 'close-circle'}
+                  size={18}
+                  color={feedback.correct ? colors.accent : colors.danger}
+                />
+                <Text style={[styles.feedbackText, { flex: 1 }]}>
                   {feedback.message}
                 </Text>
               </View>
@@ -423,7 +473,7 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
                 disabled={Boolean(feedback)}
                 activeOpacity={0.85}
               >
-                <Text style={styles.decisionEmoji}>✅</Text>
+                <Ionicons name="checkmark-circle" size={28} color="#FFFFFF" style={{ marginBottom: 4 }} />
                 <Text style={styles.decisionBtnTitle}>GEÇSİN</Text>
                 <Text style={styles.decisionBtnSub}>Temiz Bagaj</Text>
               </TouchableOpacity>
@@ -434,7 +484,7 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
                 disabled={Boolean(feedback)}
                 activeOpacity={0.85}
               >
-                <Text style={styles.decisionEmoji}>🚨</Text>
+                <Ionicons name="warning" size={28} color="#FFFFFF" style={{ marginBottom: 4 }} />
                 <Text style={styles.decisionBtnTitle}>DURDUR!</Text>
                 <Text style={styles.decisionBtnSub}>Yasaklı / Şüpheli</Text>
               </TouchableOpacity>
@@ -444,7 +494,7 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
 
         {gameState === 'gameover' && (
           <View style={styles.introCard}>
-            <Text style={styles.introEmoji}>🏁</Text>
+            <Ionicons name="flag" size={48} color={colors.primary} style={{ marginBottom: 8 }} />
             <Text style={styles.introTitle}>Vardiya Tamamlandı!</Text>
             <Text style={styles.finalScoreText}>{score} Puan</Text>
             <Text style={styles.introDesc}>
@@ -452,14 +502,15 @@ export const XrayGameScreen: React.FC<XrayGameScreenProps> = ({ navigation }) =>
               {scannedCount > 0
                 ? `%${Math.round((correctCount / scannedCount) * 100)}`
                 : '%0'}
-              ){'\n'}En Yüksek Skor: 🏆 {bestScore}
+              ){'\n'}En Yüksek Skor: {bestScore}
             </Text>
             <TouchableOpacity
-              style={styles.startButton}
+              style={[styles.startButton, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }]}
               onPress={startGame}
               activeOpacity={0.85}
             >
-              <Text style={styles.startButtonText}>🔄 Tekrar Oyna</Text>
+              <Ionicons name="refresh" size={18} color="#FFFFFF" />
+              <Text style={styles.startButtonText}>Tekrar Oyna</Text>
             </TouchableOpacity>
           </View>
         )}

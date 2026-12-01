@@ -6,14 +6,15 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useDialog } from '../context/DialogContext';
+import { usePremium } from '../context/PremiumContext';
 import { StorageService } from '../utils/storage';
-import { PREMIUM_CONFIG } from '../config/premium';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CAROUSEL_CARD_WIDTH = Math.min(SCREEN_WIDTH - 64, 300);
@@ -79,9 +80,18 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { showDialog } = useDialog();
+  const {
+    isVip,
+    isPurchasing,
+    isRestoring,
+    isMockMode,
+    priceLabel,
+    purchaseVip,
+    restorePurchases,
+  } = usePremium();
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
-  // Ekran herhangi bir şekilde (geri tuşu, kaydırma veya X) kapatıldığında 5 dk bekleme süresini yenile
+  // Ekran herhangi bir şekilde (geri tuşu, kaydırma veya X) kapatıldığında bekleme süresini yenile
   useEffect(() => {
     return () => {
       StorageService.markPremiumPromptShown(false);
@@ -96,13 +106,81 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
     }
   };
 
-  const handlePurchase = () => {
+  const handlePurchase = async () => {
+    const result = await purchaseVip();
+    if (result.cancelled) {
+      return;
+    }
+
+    if (result.success && result.isVip) {
+      showDialog({
+        icon: <MaterialCommunityIcons name="crown" size={26} color={colors.secondary} />,
+        tone: 'success',
+        title: 'Ömür Boyu VIP Aktif!',
+        message: isMockMode
+          ? 'Test modu üzerinden VIP üyeliğiniz aktifleştirildi. Tüm çıkmış sınavlar, konular ve eğitim modülleri artık açık!'
+          : 'Tebrikler! Ömür boyu VIP erişiminiz açıldı. Tüm çıkmış sınavlar, konular ve eğitim modülleri artık sınırsız kullanılabilir.',
+        actions: [
+          {
+            label: 'Çalışmaya Başla',
+            variant: 'primary',
+            onPress: handleClose,
+          },
+        ],
+      });
+      return;
+    }
+
     showDialog({
-      icon: '👑',
-      tone: 'warning',
-      title: 'VIP Ömür Boyu Erişim',
+      icon: <Ionicons name="alert-circle" size={26} color={colors.danger} />,
+      tone: 'danger',
+      title: 'Satın Alma Tamamlanamadı',
       message:
-        `Tek seferlik ${PREMIUM_CONFIG.priceLabel} ödeme ile ömür boyu erişim (aylık abonelik yok).\n\nApp Store / Google Play uygulama içi satın alma (RevenueCat) canlı yayında aktif edilecektir.`,
+        result.errorMessage ||
+        'Ödeme işlemi tamamlanamadı. Lütfen daha sonra tekrar deneyin.',
+      actions: [{ label: 'Tamam', variant: 'primary' }],
+    });
+  };
+
+  const handleRestore = async () => {
+    const result = await restorePurchases();
+    if (result.success && result.isVip) {
+      showDialog({
+        icon: <Ionicons name="checkmark-circle" size={26} color={colors.accent} />,
+        tone: 'success',
+        title: 'VIP Erişimi Geri Yüklendi',
+        message:
+          'Daha önce aldığınız Ömür Boyu VIP üyeliğiniz başarıyla doğrulandı ve aktifleştirildi.',
+        actions: [
+          {
+            label: 'Devam Et',
+            variant: 'primary',
+            onPress: handleClose,
+          },
+        ],
+      });
+      return;
+    }
+
+    if (result.success && !result.isVip) {
+      showDialog({
+        icon: <Ionicons name="information-circle" size={26} color={colors.primary} />,
+        tone: 'info',
+        title: 'Satın Alma Bulunamadı',
+        message:
+          'Bu mağaza hesabına bağlı aktif bir VIP satın alımı bulunamadı.',
+        actions: [{ label: 'Tamam', variant: 'primary' }],
+      });
+      return;
+    }
+
+    showDialog({
+      icon: <Ionicons name="alert-circle" size={26} color={colors.danger} />,
+      tone: 'danger',
+      title: 'Geri Yükleme Başarısız',
+      message:
+        result.errorMessage ||
+        'Satın alımlar kontrol edilirken bir sorun oluştu.',
       actions: [{ label: 'Tamam', variant: 'primary' }],
     });
   };
@@ -143,7 +221,7 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
               <Ionicons name="shield-checkmark" size={44} color="#FFFFFF" />
             </View>
             <View style={styles.heroCrownBadge}>
-              <Text style={styles.heroCrownEmoji}>👑</Text>
+              <MaterialCommunityIcons name="crown" size={18} color={colors.gold} />
             </View>
           </View>
 
@@ -289,19 +367,23 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
             </Text>
             <View style={styles.miniMockBox}>
               <View style={styles.miniChipRow}>
-                <View style={styles.miniChip}>
-                  <Text style={styles.miniChipText}>📡 X-Ray Kontrol</Text>
+                <View style={[styles.miniChip, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+                  <Ionicons name="scan" size={13} color={colors.primary} />
+                  <Text style={styles.miniChipText}>X-Ray Kontrol</Text>
                 </View>
-                <View style={styles.miniChip}>
-                  <Text style={styles.miniChipText}>⚔️ Düello</Text>
+                <View style={[styles.miniChip, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+                  <Ionicons name="flash" size={13} color={colors.secondary} />
+                  <Text style={styles.miniChipText}>Düello</Text>
                 </View>
               </View>
               <View style={styles.miniChipRow}>
-                <View style={styles.miniChip}>
-                  <Text style={styles.miniChipText}>💡 Hap Kartlar</Text>
+                <View style={[styles.miniChip, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+                  <Ionicons name="bulb" size={13} color={colors.accent} />
+                  <Text style={styles.miniChipText}>Hap Kartlar</Text>
                 </View>
-                <View style={styles.miniChip}>
-                  <Text style={styles.miniChipText}>📚 51 Bölüm</Text>
+                <View style={[styles.miniChip, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
+                  <Ionicons name="book" size={13} color={colors.primary} />
+                  <Text style={styles.miniChipText}>51 Bölüm</Text>
                 </View>
               </View>
             </View>
@@ -347,25 +429,72 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
           { paddingBottom: Math.max(insets.bottom, spacing.md) },
         ]}
       >
-        <View style={styles.priceRow}>
-          <Text style={styles.priceLabel}>Tek Seferlik Ödeme • Ömür Boyu Erişim</Text>
-          <Text style={styles.priceValue}>{PREMIUM_CONFIG.priceLabel}</Text>
-        </View>
+        {isVip ? (
+          <>
+            <View style={styles.activeVipBanner}>
+              <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+              <Text style={styles.activeVipText}>
+                Ömür Boyu VIP Üyeliğiniz Aktif
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[styles.ctaButton, { backgroundColor: colors.accent }]}
+              activeOpacity={0.85}
+              onPress={handleClose}
+            >
+              <Text style={styles.ctaButtonText}>ÇALIŞMAYA DEVAM ET</Text>
+              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <View style={styles.priceRow}>
+              <Text style={styles.priceLabel}>
+                Tek Seferlik Ödeme • Ömür Boyu Erişim
+              </Text>
+              <Text style={styles.priceValue}>{priceLabel}</Text>
+            </View>
 
-        <TouchableOpacity
-          style={styles.ctaButton}
-          activeOpacity={0.85}
-          onPress={handlePurchase}
-        >
-          <Text style={styles.ctaButtonText}>ÖMÜR BOYU VIP’E GEÇ</Text>
-          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.ctaButton,
+                (isPurchasing || isRestoring) && styles.ctaButtonDisabled,
+              ]}
+              activeOpacity={0.85}
+              disabled={isPurchasing || isRestoring}
+              onPress={handlePurchase}
+            >
+              {isPurchasing ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <>
+                  <Text style={styles.ctaButtonText}>ÖMÜR BOYU VIP’E GEÇ</Text>
+                  <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                </>
+              )}
+            </TouchableOpacity>
 
-        <View style={styles.footerLinks}>
-          <TouchableOpacity onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.footerLinkText}>Şimdi Değil</Text>
-          </TouchableOpacity>
-        </View>
+            <View style={styles.footerLinks}>
+              <TouchableOpacity
+                onPress={handleRestore}
+                disabled={isPurchasing || isRestoring}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.footerLinkText}>
+                  {isRestoring ? 'Kontrol ediliyor...' : 'Satın Alımı Geri Yükle'}
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.footerDot}>•</Text>
+              <TouchableOpacity
+                onPress={handleClose}
+                disabled={isPurchasing || isRestoring}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.footerLinkText}>Şimdi Değil</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -769,6 +898,25 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: 8,
+    },
+    ctaButtonDisabled: {
+      opacity: 0.7,
+    },
+    activeVipBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.successSurface,
+      borderRadius: 10,
+      paddingVertical: 8,
+      paddingHorizontal: 12,
+      marginBottom: spacing.sm,
+    },
+    activeVipText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.accent,
     },
     ctaButtonText: {
       color: '#FFFFFF',

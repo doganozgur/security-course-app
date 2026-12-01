@@ -8,11 +8,12 @@ import {
   TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
-import { LESSON_BOOKS, TOTAL_LESSON_CHAPTERS } from '../data/lessons';
+import { LESSON_BOOKS, TOTAL_LESSON_CHAPTERS, getLessonIconName } from '../data/lessons';
 import { StorageService } from '../utils/storage';
 
 interface LessonsScreenProps {
@@ -79,7 +80,10 @@ export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
         <View style={styles.progressCard}>
           <View style={styles.progressHeader}>
             <View>
-              <Text style={styles.progressTitle}>📖 Okuma İlerlemen</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="book-outline" size={16} color={colors.primary} />
+                <Text style={styles.progressTitle}>Okuma İlerlemen</Text>
+              </View>
               <Text style={styles.progressSub}>
                 {totalCompleted} / {TOTAL_LESSON_CHAPTERS} bölüm tamamlandı
               </Text>
@@ -102,7 +106,7 @@ export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
 
         {/* Arama Kutusu */}
         <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Ionicons name="search" size={18} color={colors.textMuted} style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
             placeholder="Ders veya konu ara (ör. 5188, X-Ray, turnike)..."
@@ -113,7 +117,7 @@ export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Text style={styles.clearBtn}>✕</Text>
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -121,7 +125,7 @@ export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
         {/* Ders Kitapları Listesi */}
         {filteredBooks.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyEmoji}>📚</Text>
+            <Ionicons name="book-outline" size={40} color={colors.textMuted} style={{ marginBottom: 8 }} />
             <Text style={styles.emptyText}>
               "{searchQuery}" ile eşleşen bir ders veya bölüm bulunamadı.
             </Text>
@@ -155,7 +159,11 @@ export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
                       { backgroundColor: `${book.color}18` },
                     ]}
                   >
-                    <Text style={styles.bookEmoji}>{book.emoji}</Text>
+                    <Ionicons
+                      name={getLessonIconName(book.id)}
+                      size={22}
+                      color={book.color}
+                    />
                   </View>
 
                   <View style={styles.bookMainInfo}>

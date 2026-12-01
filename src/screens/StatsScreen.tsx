@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -181,7 +182,7 @@ export const StatsScreen: React.FC<StatsScreenProps> = ({ navigation }) => {
         <View style={styles.kpiRow}>
           <View style={styles.kpiCard}>
             <View style={[styles.kpiIconBadge, { backgroundColor: colors.surfaceHighlight }]}>
-              <Text style={styles.kpiIcon}>📄</Text>
+              <Ionicons name="document-text" size={18} color={colors.primary} />
             </View>
             <Text style={styles.kpiValue}>{weeklyTotals.total}</Text>
             <Text style={styles.kpiLabel}>Çözülen</Text>
@@ -189,7 +190,7 @@ export const StatsScreen: React.FC<StatsScreenProps> = ({ navigation }) => {
 
           <View style={styles.kpiCard}>
             <View style={[styles.kpiIconBadge, { backgroundColor: colors.successSurface }]}>
-              <Text style={styles.kpiIcon}>✓</Text>
+              <Ionicons name="checkmark-circle" size={18} color={colors.accent} />
             </View>
             <Text style={[styles.kpiValue, { color: colors.accent }]}>
               {weeklyTotals.correct}
@@ -211,7 +212,17 @@ export const StatsScreen: React.FC<StatsScreenProps> = ({ navigation }) => {
                 },
               ]}
             >
-              <Text style={styles.kpiIcon}>📈</Text>
+              <Ionicons
+                name="trending-up"
+                size={18}
+                color={
+                  weeklyTotals.total === 0
+                    ? colors.textMuted
+                    : isAboveThreshold
+                    ? colors.accent
+                    : colors.secondary
+                }
+              />
             </View>
             <Text
               style={[

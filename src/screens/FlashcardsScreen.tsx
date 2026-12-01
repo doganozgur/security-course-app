@@ -13,6 +13,7 @@ import { QuestionCategory } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { StorageService } from '../utils/storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '../components/ScreenHeader';
 
 interface FlashcardsScreenProps {
@@ -177,16 +178,28 @@ export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({
                 <View style={styles.topicBadge}>
                   <Text style={styles.topicBadgeText}>{currentCard.topicTitle}</Text>
                 </View>
-                <Text style={styles.flipHintText}>
-                  {isFlipped ? 'Soruya Dön ↺' : 'Cevabı Gör 👆'}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Text style={styles.flipHintText}>
+                    {isFlipped ? 'Soruya Dön' : 'Cevabı Gör'}
+                  </Text>
+                  <Ionicons
+                    name={isFlipped ? 'refresh' : 'hand-left-outline'}
+                    size={13}
+                    color={colors.textSecondary}
+                  />
+                </View>
               </View>
 
               <View style={styles.cardBody}>
                 {!isFlipped ? (
                   // Ön Yüz (Soru / Kavram)
                   <View style={styles.frontBox}>
-                    <Text style={styles.frontIcon}>❓</Text>
+                    <Ionicons
+                      name="help-circle-outline"
+                      size={44}
+                      color={colors.primary}
+                      style={{ marginBottom: 10 }}
+                    />
                     <Text style={styles.frontQuestion}>{currentCard.frontText}</Text>
                     <Text style={styles.tapToReveal}>Cevabı görmek için karta dokunun</Text>
                   </View>
@@ -197,7 +210,10 @@ export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({
 
                     {currentCard.importantNote && (
                       <View style={styles.importantBox}>
-                        <Text style={styles.importantTitle}>⚠️ Sınav İpucu:</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                          <Ionicons name="warning-outline" size={15} color={colors.secondary} />
+                          <Text style={[styles.importantTitle, { marginBottom: 0 }]}>Sınav İpucu:</Text>
+                        </View>
                         <Text style={styles.importantText}>
                           {currentCard.importantNote}
                         </Text>
@@ -217,18 +233,24 @@ export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({
             {/* Değerlendirme Butonları */}
             <View style={styles.actionsRow}>
               <TouchableOpacity
-                style={[styles.rateButton, styles.repeatBtn]}
+                style={[styles.rateButton, styles.repeatBtn, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }]}
                 onPress={handleNext}
               >
-                <Text style={styles.repeatBtnText}>Tekrar Et 🔴</Text>
+                <Ionicons name="refresh" size={16} color={colors.danger} />
+                <Text style={styles.repeatBtnText}>Tekrar Et</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.rateButton, styles.knownBtn]}
+                style={[styles.rateButton, styles.knownBtn, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }]}
                 onPress={handleToggleKnown}
               >
+                <Ionicons
+                  name={isCardKnown ? 'close-circle-outline' : 'checkmark-circle'}
+                  size={16}
+                  color={colors.accent}
+                />
                 <Text style={styles.knownBtnText}>
-                  {isCardKnown ? 'Öğrenildi Olarak Kaldır' : 'Öğrendim 🟢'}
+                  {isCardKnown ? 'Öğrenildi Kaldır' : 'Öğrendim'}
                 </Text>
               </TouchableOpacity>
             </View>

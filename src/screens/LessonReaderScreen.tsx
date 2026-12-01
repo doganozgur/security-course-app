@@ -11,7 +11,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
-import { getLessonBookById, LESSON_BOOKS } from '../data/lessons';
+import { getLessonBookById, LESSON_BOOKS, getLessonIconName } from '../data/lessons';
 import { StorageService } from '../utils/storage';
 
 interface LessonReaderScreenProps {
@@ -126,19 +126,35 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
               <Text style={styles.toolButtonText}>A+</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.toolButton, styles.tocButton]}
+              style={[styles.toolButton, styles.tocButton, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}
               onPress={() => setTocVisible(true)}
               activeOpacity={0.75}
             >
+              <Ionicons name="list-outline" size={15} color={colors.primary} />
               <Text style={[styles.toolButtonText, { color: colors.primary }]}>
-                📑 İçindekiler
+                İçindekiler
               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
         <View style={styles.bookBannerRow}>
-          <Text style={styles.bookBannerEmoji}>{book.emoji}</Text>
+          <View
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 11,
+              backgroundColor: `${book.color}1A`,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons
+              name={getLessonIconName(book.id)}
+              size={20}
+              color={book.color}
+            />
+          </View>
           <View style={styles.bookBannerTextWrap}>
             <Text style={styles.bookBannerTitle} numberOfLines={1}>
               {book.title}
@@ -150,7 +166,7 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
           </View>
         </View>
 
-        {/* Bölüm Seçici Şerit */}
+        {/* Bölüm Seçici Alt Çizgili Sekme Şeridi */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -164,21 +180,25 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
                 key={ch.id}
                 style={[
                   styles.chapterTab,
-                  active && {
-                    backgroundColor: book.color,
-                    borderColor: book.color,
-                  },
+                  active && { borderBottomColor: book.color },
                 ]}
                 onPress={() => goToChapter(idx)}
-                activeOpacity={0.8}
+                activeOpacity={0.75}
               >
+                {done && (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={13}
+                    color={active ? book.color : colors.accent}
+                  />
+                )}
                 <Text
                   style={[
                     styles.chapterTabText,
-                    active && styles.chapterTabTextActive,
+                    active && { color: book.color, fontWeight: '800' },
                   ]}
                 >
-                  {done ? '✓ ' : ''}Bölüm {ch.chapterNumber}
+                  Bölüm {ch.chapterNumber}
                 </Text>
               </TouchableOpacity>
             );
@@ -186,33 +206,53 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
         </ScrollView>
       </View>
 
-      {/* Konu Kitabı Sayfa İçeriği */}
+      {/* Konu Kitabı Kart Tabanlı Okuma Sayfası */}
       <ScrollView
         ref={scrollRef}
+        style={styles.readerSurface}
         contentContainerStyle={styles.pageScrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.chapterCover, { borderTopColor: book.color }]}>
-          <View
-            style={[
-              styles.chapterTag,
-              { backgroundColor: `${book.color}1A` },
-            ]}
-          >
-            <Text style={[styles.chapterTagText, { color: book.color }]}>
-              BÖLÜM {currentChapter.chapterNumber}
-            </Text>
+        {/* Bölüm Özet Kartı */}
+        <View style={styles.chapterHeroCard}>
+          <View style={styles.chapterMetaRow}>
+            <View
+              style={[
+                styles.chapterKickerPill,
+                { backgroundColor: `${book.color}18` },
+              ]}
+            >
+              <Text style={[styles.chapterKicker, { color: book.color }]}>
+                BÖLÜM {currentChapter.chapterNumber} / {book.chapters.length}
+              </Text>
+            </View>
+            <View style={styles.chapterTimeWrap}>
+              <Ionicons name="time-outline" size={13} color={colors.textMuted} />
+              <Text style={styles.chapterTimeText}>
+                ~{currentChapter.estimatedMinutes} dk
+              </Text>
+            </View>
           </View>
           <Text style={styles.chapterTitle}>{currentChapter.title}</Text>
           <Text style={styles.chapterSummary}>{currentChapter.summary}</Text>
         </View>
 
         {currentChapter.sections.map((section, sIdx) => (
-          <View key={`${currentChapter.id}-sec-${sIdx}`} style={styles.sectionCard}>
+          <View
+            key={`${currentChapter.id}-sec-${sIdx}`}
+            style={styles.sectionCard}
+          >
             <View style={styles.sectionHeadingRow}>
               <View
-                style={[styles.sectionAccentBar, { backgroundColor: book.color }]}
-              />
+                style={[
+                  styles.sectionIndexBadge,
+                  { backgroundColor: `${book.color}18` },
+                ]}
+              >
+                <Text style={[styles.sectionIndexText, { color: book.color }]}>
+                  {String(sIdx + 1).padStart(2, '0')}
+                </Text>
+              </View>
               <Text
                 style={[styles.sectionHeading, { fontSize: headingFontSize }]}
               >
@@ -236,9 +276,9 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
               <View style={styles.bulletList}>
                 {section.bullets.map((item, bIdx) => (
                   <View key={bIdx} style={styles.bulletRow}>
-                    <Text style={[styles.bulletDot, { color: book.color }]}>
-                      •
-                    </Text>
+                    <View
+                      style={[styles.bulletCircle, { backgroundColor: book.color }]}
+                    />
                     <Text
                       style={[
                         styles.bulletText,
@@ -254,7 +294,10 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
 
             {section.lawNote && (
               <View style={styles.lawNoteBox}>
-                <Text style={styles.lawNoteLabel}>⚖️ MEVZUAT / KANUN NOTU</Text>
+                <View style={styles.calloutHeader}>
+                  <Ionicons name="library" size={14} color={colors.primary} />
+                  <Text style={styles.lawNoteLabel}>MEVZUAT / KANUN NOTU</Text>
+                </View>
                 <Text
                   style={[
                     styles.lawNoteText,
@@ -268,7 +311,10 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
 
             {section.examTip && (
               <View style={styles.examTipBox}>
-                <Text style={styles.examTipLabel}>💡 SINAV İPUCU</Text>
+                <View style={styles.calloutHeader}>
+                  <Ionicons name="bulb" size={14} color={colors.secondary} />
+                  <Text style={styles.examTipLabel}>SINAV İPUCU</Text>
+                </View>
                 <Text
                   style={[
                     styles.examTipText,
@@ -291,9 +337,11 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
           onPress={handleToggleComplete}
           activeOpacity={0.85}
         >
-          <Text style={styles.completeBannerIcon}>
-            {isCurrentCompleted ? '✅' : '📖'}
-          </Text>
+          <Ionicons
+            name={isCurrentCompleted ? 'checkmark-circle' : 'book-outline'}
+            size={24}
+            color={isCurrentCompleted ? colors.accent : colors.primary}
+          />
           <View style={styles.completeBannerTextWrap}>
             <Text style={styles.completeBannerTitle}>
               {isCurrentCompleted
@@ -362,7 +410,10 @@ export const LessonReaderScreen: React.FC<LessonReaderScreenProps> = ({
             ]}
           >
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>📑 İçindekiler</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="list-outline" size={18} color={colors.primary} />
+                <Text style={styles.modalTitle}>İçindekiler</Text>
+              </View>
               <TouchableOpacity onPress={() => setTocVisible(false)}>
                 <Text style={styles.modalClose}>Kapat ✕</Text>
               </TouchableOpacity>
@@ -431,7 +482,7 @@ const createStyles = (colors: ThemeColors) =>
     topHeader: {
       backgroundColor: colors.card,
       paddingHorizontal: spacing.md,
-      paddingBottom: spacing.sm + 2,
+      paddingBottom: 0,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
@@ -508,120 +559,160 @@ const createStyles = (colors: ThemeColors) =>
       marginTop: 1,
     },
     chapterTabsRow: {
-      gap: 8,
-      paddingVertical: 2,
+      gap: 18,
+      paddingTop: 4,
     },
     chapterTab: {
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 20,
-      backgroundColor: colors.surfaceMuted,
-      borderWidth: 1,
-      borderColor: colors.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      paddingVertical: 10,
+      borderBottomWidth: 2.5,
+      borderBottomColor: 'transparent',
     },
     chapterTabText: {
-      fontSize: 12,
-      fontWeight: '700',
+      fontSize: 13,
+      fontWeight: '600',
       color: colors.textSecondary,
     },
-    chapterTabTextActive: {
-      color: '#FFFFFF',
+    readerSurface: {
+      flex: 1,
+      backgroundColor: colors.background,
     },
     pageScrollContent: {
-      padding: spacing.md,
-      paddingBottom: spacing.xl,
-      gap: spacing.md,
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.xl + 8,
+      gap: 14,
     },
-    chapterCover: {
+    chapterHeroCard: {
       backgroundColor: colors.card,
-      borderRadius: 16,
-      padding: spacing.md,
+      borderRadius: 18,
+      padding: 18,
       borderWidth: 1,
       borderColor: colors.border,
-      borderTopWidth: 4,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.04,
+      shadowRadius: 6,
+      elevation: 1,
     },
-    chapterTag: {
-      alignSelf: 'flex-start',
+    chapterMetaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 12,
+    },
+    chapterKickerPill: {
       paddingHorizontal: 10,
-      paddingVertical: 3,
-      borderRadius: 6,
-      marginBottom: spacing.xs + 2,
+      paddingVertical: 4,
+      borderRadius: 8,
     },
-    chapterTagText: {
+    chapterKicker: {
       fontSize: 11,
       fontWeight: '800',
       letterSpacing: 0.6,
+    },
+    chapterTimeWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    chapterTimeText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textMuted,
     },
     chapterTitle: {
       fontSize: 20,
       fontWeight: '800',
       color: colors.textPrimary,
       lineHeight: 27,
+      letterSpacing: -0.2,
     },
     chapterSummary: {
       fontSize: 13.5,
       color: colors.textSecondary,
-      marginTop: 6,
+      marginTop: 8,
       lineHeight: 20,
     },
     sectionCard: {
       backgroundColor: colors.card,
-      borderRadius: 16,
-      padding: spacing.md,
+      borderRadius: 18,
+      padding: 18,
       borderWidth: 1,
       borderColor: colors.border,
-      gap: spacing.sm + 2,
+      gap: 12,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.03,
+      shadowRadius: 4,
+      elevation: 1,
     },
     sectionHeadingRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: 10,
+      marginBottom: 2,
     },
-    sectionAccentBar: {
-      width: 4,
-      height: 20,
-      borderRadius: 2,
+    sectionIndexBadge: {
+      paddingHorizontal: 7,
+      paddingVertical: 3,
+      borderRadius: 6,
+    },
+    sectionIndexText: {
+      fontSize: 11.5,
+      fontWeight: '800',
+      letterSpacing: 0.4,
     },
     sectionHeading: {
       flex: 1,
       fontWeight: '800',
       color: colors.textPrimary,
+      letterSpacing: -0.2,
     },
     paragraphText: {
       color: colors.textPrimary,
     },
     bulletList: {
-      gap: 8,
+      gap: 10,
       marginTop: 2,
+      paddingLeft: 4,
     },
     bulletRow: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      gap: 8,
+      gap: 10,
     },
-    bulletDot: {
-      fontSize: 18,
-      lineHeight: 22,
-      fontWeight: 'bold',
+    bulletCircle: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      marginTop: 9,
     },
     bulletText: {
       flex: 1,
       color: colors.textPrimary,
     },
+    calloutHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginBottom: 6,
+    },
     lawNoteBox: {
       backgroundColor: colors.surfaceHighlight,
       borderRadius: 12,
-      padding: spacing.sm + 4,
-      borderLeftWidth: 4,
-      borderLeftColor: colors.primary,
-      marginTop: 4,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginTop: 6,
     },
     lawNoteLabel: {
       fontSize: 11,
       fontWeight: '800',
       color: colors.primary,
-      marginBottom: 4,
-      letterSpacing: 0.5,
+      letterSpacing: 0.6,
     },
     lawNoteText: {
       color: colors.textPrimary,
@@ -629,17 +720,16 @@ const createStyles = (colors: ThemeColors) =>
     examTipBox: {
       backgroundColor: colors.warningSurface,
       borderRadius: 12,
-      padding: spacing.sm + 4,
-      borderLeftWidth: 4,
-      borderLeftColor: colors.secondary,
-      marginTop: 4,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: 'rgba(245, 158, 11, 0.25)',
+      marginTop: 6,
     },
     examTipLabel: {
       fontSize: 11,
       fontWeight: '800',
       color: colors.gold,
-      marginBottom: 4,
-      letterSpacing: 0.5,
+      letterSpacing: 0.6,
     },
     examTipText: {
       color: colors.textPrimary,
@@ -648,11 +738,12 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors.card,
-      borderRadius: 14,
+      borderRadius: 16,
       padding: spacing.md,
       borderWidth: 1,
       borderColor: colors.border,
       gap: spacing.sm + 4,
+      marginTop: 2,
     },
     completeBannerDone: {
       backgroundColor: colors.successSurface,

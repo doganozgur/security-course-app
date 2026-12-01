@@ -10,11 +10,12 @@ import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useDialog } from '../context/DialogContext';
 import { EXAM_TRACK_LABELS, useUser } from '../context/UserContext';
+import { usePremium } from '../context/PremiumContext';
 import { ExamTrack } from '../types';
 import { StorageService, UserStatistics } from '../utils/storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenHeader } from '../components/ScreenHeader';
-import { PREMIUM_CONFIG } from '../config/premium';
 import { ThemeToggleSwitch } from '../components/ThemeToggleSwitch';
 
 interface ProfileScreenProps {
@@ -24,7 +25,15 @@ interface ProfileScreenProps {
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   const { colors, isDark } = useTheme();
   const { showDialog } = useDialog();
-  const { preferences, updateExamType, updateDailyGoal } = useUser();
+  const { preferences, updateExamType, updateDailyGoal, resetUserState } = useUser();
+  const {
+    isVip,
+    isRestoring,
+    isMockMode,
+    priceLabel,
+    restorePurchases,
+    resetMockVip,
+  } = usePremium();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [stats, setStats] = useState<UserStatistics>({
     totalSolvedQuestions: 0,
@@ -48,9 +57,37 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
     navigation?.navigate('Premium', { source: 'profile' });
   };
 
+  const handleRestorePurchases = async () => {
+    const result = await restorePurchases();
+    if (result.success && result.isVip) {
+      showDialog({
+        icon: <Ionicons name="checkmark-circle" size={26} color={colors.accent} />,
+        tone: 'success',
+        title: 'VIP Erişimi Geri Yüklendi',
+        message: 'Ömür Boyu VIP üyeliğiniz doğrulandı ve aktifleştirildi.',
+      });
+      return;
+    }
+    if (result.success && !result.isVip) {
+      showDialog({
+        icon: <Ionicons name="information-circle" size={26} color={colors.primary} />,
+        tone: 'info',
+        title: 'Satın Alma Bulunamadı',
+        message: 'Bu mağaza hesabına bağlı aktif bir VIP satın alımı bulunamadı.',
+      });
+      return;
+    }
+    showDialog({
+      icon: <Ionicons name="alert-circle" size={26} color={colors.danger} />,
+      tone: 'danger',
+      title: 'Geri Yükleme Başarısız',
+      message: result.errorMessage || 'Satın alımlar kontrol edilirken bir hata oluştu.',
+    });
+  };
+
   const handleClearData = () => {
     showDialog({
-      icon: '🗑️',
+      icon: <Ionicons name="trash-outline" size={26} color={colors.danger} />,
       tone: 'danger',
       title: 'Verileri Sıfırla / Hesap Silme',
       message:
@@ -61,15 +98,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           label: 'Tümünü Sil',
           variant: 'destructive',
           onPress: async () => {
-            await StorageService.updateStats(
-              -stats.totalSolvedQuestions,
-              -stats.totalCorrect,
-              -stats.totalWrong
-            );
-            await StorageService.clearDailyQuestionStats();
+            await StorageService.clearAll();
+            await resetMockVip();
+            resetUserState();
             await loadStats();
             showDialog({
-              icon: '✅',
+              icon: <Ionicons name="checkmark-circle" size={26} color={colors.accent} />,
               tone: 'success',
               title: 'Başarılı',
               message: 'Tüm yerel verileriniz başarıyla temizlendi.',
@@ -96,19 +130,30 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
         >
           <View style={styles.vipHeader}>
             <View style={styles.vipTag}>
-              <Text style={styles.vipTagText}>👑 ÖMÜR BOYU VIP ERİŞİM</Text>
+              <MaterialCommunityIcons name="crown" size={13} color={colors.secondary} />
+              <Text style={styles.vipTagText}>
+                {isVip ? 'ÖMÜR BOYU VIP AKTİF' : 'ÖMÜR BOYU VIP ERİŞİM'}
+              </Text>
             </View>
-            <Text style={styles.vipBadge}>VIP</Text>
+            <Text style={styles.vipBadge}>{isVip ? 'AKTİF' : 'VIP'}</Text>
           </View>
-          <Text style={styles.vipTitle}>Tüm Çıkmış Sorulara Ömür Boyu Erişin</Text>
-          <Text style={styles.vipSubtitle}>
-            En güncel dönem herkes için ücretsizdir. Tek seferlik ödeme ile geçmiş ve gelecek tüm dönemlerin sorularına, detaylı çözümlere ömür boyu sınırsız erişin.
+          <Text style={styles.vipTitle}>
+            {isVip
+              ? 'Tüm Çıkmış Sorular ve Eğitimler Açık'
+              : 'Tüm Çıkmış Sorulara Ömür Boyu Erişin'}
           </Text>
-          <View style={styles.vipButton}>
-            <Text style={styles.vipButtonText}>
-              Ömür Boyu VIP İncele ({PREMIUM_CONFIG.priceLabel})
-            </Text>
-          </View>
+          <Text style={styles.vipSubtitle}>
+            {isVip
+              ? 'Ömür boyu VIP erişiminiz aktif. Tüm dönem sınavlarını, konu kategorilerini ve eğitim modüllerini reklamsız ve sınırsız çözebilirsiniz.'
+              : 'En güncel dönem herkes için ücretsizdir. Tek seferlik ödeme ile geçmiş ve gelecek tüm dönemlerin sorularına, detaylı çözümlere ömür boyu sınırsız erişin.'}
+          </Text>
+          {!isVip && (
+            <View style={styles.vipButton}>
+              <Text style={styles.vipButtonText}>
+                Ömür Boyu VIP İncele ({priceLabel})
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
 
         {/* İstatistikler */}
@@ -139,7 +184,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           <View style={styles.divider} />
           <View style={styles.statRow}>
             <Text style={styles.statLabel}>Çalışma Serisi (Streak)</Text>
-            <Text style={[styles.statValue, { color: colors.secondary }]}>🔥 {stats.streakDays} Gün</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Ionicons name="flame" size={15} color={colors.secondary} />
+              <Text style={[styles.statValue, { color: colors.secondary }]}>
+                {stats.streakDays} Gün
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -214,10 +264,58 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
         <View style={styles.menuCard}>
           <TouchableOpacity
             style={styles.menuItem}
+            disabled={isRestoring}
+            onPress={handleRestorePurchases}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name="refresh-outline" size={18} color={colors.primary} />
+              <Text style={styles.menuItemText}>
+                {isRestoring
+                  ? 'Satın Alımlar Kontrol Ediliyor...'
+                  : 'Satın Alımı Geri Yükle'}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          {isMockMode && isVip && (
+            <>
+              <View style={styles.divider} />
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={async () => {
+                  await resetMockVip();
+                  showDialog({
+                    icon: <Ionicons name="flask-outline" size={26} color={colors.secondary} />,
+                    tone: 'info',
+                    title: 'Test VIP Sıfırlandı',
+                    message:
+                      'Ücretsiz kullanıcı moduna geçildi. Kilitleri ve satın alma akışını yeniden test edebilirsiniz.',
+                  });
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Ionicons name="flask-outline" size={18} color={colors.secondary} />
+                  <Text style={[styles.menuItemText, { color: colors.secondary }]}>
+                    Test Modu: VIP Durumunu Sıfırla
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </TouchableOpacity>
+            </>
+          )}
+
+          <View style={styles.divider} />
+
+          <TouchableOpacity
+            style={styles.menuItem}
             onPress={() => navigation?.navigate('Faq')}
           >
-            <Text style={styles.menuItemText}>❓ Sıkça Sorulan Sorular</Text>
-            <Text style={styles.menuArrow}>›</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name="help-circle-outline" size={18} color={colors.textSecondary} />
+              <Text style={styles.menuItemText}>Sıkça Sorulan Sorular</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
 
           <View style={styles.divider} />
@@ -226,7 +324,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
             style={styles.menuItem}
             onPress={() => {
               showDialog({
-                icon: '🔒',
+                icon: <Ionicons name="lock-closed-outline" size={26} color={colors.primary} />,
                 tone: 'info',
                 title: 'Gizlilik Politikası (KVKK)',
                 message:
@@ -234,8 +332,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
               });
             }}
           >
-            <Text style={styles.menuItemText}>🔒 Gizlilik Politikası & KVKK</Text>
-            <Text style={styles.menuArrow}>›</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />
+              <Text style={styles.menuItemText}>Gizlilik Politikası & KVKK</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
 
           <View style={styles.divider} />
@@ -244,7 +345,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
             style={styles.menuItem}
             onPress={() => {
               showDialog({
-                icon: '⚖️',
+                icon: <Ionicons name="document-text-outline" size={26} color={colors.primary} />,
                 tone: 'info',
                 title: 'Yasal Uyarı',
                 message:
@@ -252,18 +353,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
               });
             }}
           >
-            <Text style={styles.menuItemText}>⚖️ Yasal Uyarı & Sorumluluk Reddi</Text>
-            <Text style={styles.menuArrow}>›</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name="document-text-outline" size={18} color={colors.textSecondary} />
+              <Text style={styles.menuItemText}>Yasal Uyarı & Sorumluluk Reddi</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
 
           <View style={styles.divider} />
 
           {/* Apple Guideline 5.1.1 Uyumlu Hesap/Veri Silme */}
           <TouchableOpacity style={styles.menuItem} onPress={handleClearData}>
-            <Text style={[styles.menuItemText, { color: colors.danger }]}>
-              🗑️ Verilerimi ve İlerlememi Sıfırla
-            </Text>
-            <Text style={styles.menuArrow}>›</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name="trash-outline" size={18} color={colors.danger} />
+              <Text style={[styles.menuItemText, { color: colors.danger }]}>
+                Verilerimi ve İlerlememi Sıfırla
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
 
@@ -298,6 +405,9 @@ const createStyles = (colors: ThemeColors) =>
     marginBottom: spacing.xs,
   },
   vipTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: 'rgba(245, 158, 11, 0.2)',
     paddingHorizontal: 8,
     paddingVertical: 3,

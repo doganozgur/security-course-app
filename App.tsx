@@ -10,6 +10,7 @@ import {
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { UserProvider, useUser } from './src/context/UserContext';
+import { PremiumProvider, usePremium } from './src/context/PremiumContext';
 import { DialogProvider } from './src/context/DialogContext';
 import { SplashOverlay } from './src/components/SplashOverlay';
 import { PremiumAutoPrompt } from './src/components/PremiumAutoPrompt';
@@ -17,6 +18,7 @@ import { PremiumAutoPrompt } from './src/components/PremiumAutoPrompt';
 const AppContent = () => {
   const { isDark, colors } = useTheme();
   const { isLoading, preferences } = useUser();
+  const { isVip } = usePremium();
   const navigationRef = useNavigationContainerRef<any>();
   const [currentRouteName, setCurrentRouteName] = useState<string | undefined>(
     undefined
@@ -74,6 +76,7 @@ const AppContent = () => {
       <PremiumAutoPrompt
         activeRouteName={currentRouteName}
         enabled={!isLoading && preferences.hasCompletedOnboarding}
+        isPremium={isVip}
         onOpenPremium={handleOpenPremium}
       />
       <SplashOverlay isAppReady={!isLoading} />
@@ -87,7 +90,9 @@ export default function App() {
       <ThemeProvider>
         <DialogProvider>
           <UserProvider>
-            <AppContent />
+            <PremiumProvider>
+              <AppContent />
+            </PremiumProvider>
           </UserProvider>
         </DialogProvider>
       </ThemeProvider>

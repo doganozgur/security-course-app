@@ -11,6 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import { UserExamAttempt, Question } from '../types';
 import { CATEGORIES } from '../data/categories';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 interface ExamResultScreenProps {
   route: any;
@@ -48,7 +49,12 @@ export const ExamResultScreen: React.FC<ExamResultScreenProps> = ({
       >
         {/* Sonuç Kartı Başlığı */}
         <View style={[styles.resultBanner, passed ? styles.bannerPass : styles.bannerFail]}>
-          <Text style={styles.resultEmoji}>{passed ? '🎉' : '⚠️'}</Text>
+          <Ionicons
+            name={passed ? 'trophy' : 'alert-circle'}
+            size={44}
+            color="#FFFFFF"
+            style={{ marginBottom: 8 }}
+          />
           <Text style={styles.resultTitle}>
             {passed ? 'TEBRİKLER! SINAVI GEÇTİNİZ' : 'BARAJIN ALTINDA KALDINIZ'}
           </Text>
@@ -104,7 +110,7 @@ export const ExamResultScreen: React.FC<ExamResultScreenProps> = ({
             onPress={() => navigation.navigate('Mistakes')}
           >
             <View style={styles.mistakeLeft}>
-              <Text style={styles.mistakeIcon}>📚</Text>
+              <Ionicons name="book-outline" size={24} color={colors.danger} style={{ marginRight: 10 }} />
               <View style={styles.mistakeTextWrap}>
                 <Text style={styles.mistakeTitle}>
                   {attempt.wrongCount} Yanlış Soru Hata Defterine Eklendi

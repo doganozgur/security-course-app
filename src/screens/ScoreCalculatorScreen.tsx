@@ -12,6 +12,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
 import { calculateOGGScore } from '../utils/scoreCalculator';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '../components/ScreenHeader';
 
 interface ScoreCalculatorScreenProps {
@@ -187,11 +188,20 @@ export const ScoreCalculatorScreen: React.FC<ScoreCalculatorScreenProps> = ({ na
           ]}
         >
           <View style={styles.statusHeader}>
-            <Text style={styles.statusIcon}>
-              {result.silahliGecti || (examType === 'silahsiz' && result.silahsizGecti)
-                ? '✅'
-                : '❌'}
-            </Text>
+            <Ionicons
+              name={
+                result.silahliGecti || (examType === 'silahsiz' && result.silahsizGecti)
+                  ? 'checkmark-circle'
+                  : 'close-circle'
+              }
+              size={24}
+              color={
+                result.silahliGecti || (examType === 'silahsiz' && result.silahsizGecti)
+                  ? colors.accent
+                  : colors.danger
+              }
+              style={{ marginRight: 8 }}
+            />
             <Text style={styles.statusTitle}>{result.statusMessage}</Text>
           </View>
 
@@ -231,7 +241,10 @@ export const ScoreCalculatorScreen: React.FC<ScoreCalculatorScreenProps> = ({ na
 
         {/* Resmi Mevzuat Bilgilendirmesi */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>📋 Resmi Baraj Kuralları:</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <Ionicons name="document-text-outline" size={16} color={colors.primary} />
+            <Text style={[styles.infoTitle, { marginBottom: 0 }]}>Resmi Baraj Kuralları:</Text>
+          </View>
           <Text style={styles.infoParagraph}>
             1. <Text style={{ fontWeight: 'bold' }}>Silahsız Barajı:</Text> Temel Eğitim sınavından en az 60 puan (60 doğru) alınmalıdır.
           </Text>

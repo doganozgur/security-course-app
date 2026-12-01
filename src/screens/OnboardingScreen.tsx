@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, ComponentProps } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
@@ -14,25 +15,25 @@ import { ExamTrack } from '../types';
 
 const EXAM_TRACK_OPTIONS: {
   id: ExamTrack;
-  icon: string;
+  icon: ComponentProps<typeof Ionicons>['name'];
   title: string;
   subtitle: string;
 }[] = [
   {
     id: 'silahli',
-    icon: '🎯',
+    icon: 'locate',
     title: 'Silahlı Özel Güvenlik',
     subtitle: '100 Temel Eğitim + 25 Silah Bilgisi + Atış Puanı',
   },
   {
     id: 'silahsiz',
-    icon: '🛡️',
+    icon: 'shield-checkmark',
     title: 'Silahsız Özel Güvenlik',
     subtitle: '100 Temel Eğitim Sorusu (Silah soruları hariç)',
   },
   {
     id: 'yenileme',
-    icon: '🔄',
+    icon: 'refresh-circle',
     title: 'Yenileme Eğitimi',
     subtitle: 'ÖGG kimlik yenileme sınavına özel hazırlık',
   },
@@ -83,7 +84,11 @@ export const OnboardingScreen: React.FC = () => {
                 onPress={() => setSelectedTrack(item.id)}
               >
                 <View style={[styles.iconBox, isSelected && styles.iconBoxActive]}>
-                  <Text style={styles.iconText}>{item.icon}</Text>
+                  <Ionicons
+                    name={item.icon}
+                    size={22}
+                    color={isSelected ? '#FFFFFF' : colors.primary}
+                  />
                 </View>
                 <View style={styles.trackContent}>
                   <Text style={[styles.trackTitle, isSelected && styles.trackTitleActive]}>

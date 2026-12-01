@@ -1,9 +1,9 @@
 /**
- * Premium / VIP fiyatlandırma ve otomatik gösterim ayarları için tek merkez (Single Source of Truth).
- * Fiyatı veya otomatik açılma süresini değiştirmek için yalnızca bu dosyayı güncellemeniz yeterlidir.
+ * Premium / VIP fiyatlandırma, mağaza kimlikleri ve otomatik gösterim ayarları
+ * için tek merkez (Single Source of Truth).
  */
 export const PREMIUM_CONFIG = {
-  /** Uygulama genelinde gösterilecek tek seferlik VIP fiyat etiketi */
+  /** Uygulama genelinde gösterilecek varsayılan tek seferlik VIP fiyat etiketi */
   priceLabel: '₺199,99',
   /** Sayısal fiyat değeri */
   priceAmount: 199.99,
@@ -19,4 +19,13 @@ export const PREMIUM_CONFIG = {
   freeTopicCount: 1,
   /** Eğitim Programı (Eğitim sekmesi) içinde ücretsiz açılacak ilk modül sayısı */
   freeStudyModuleCount: 2,
+  /** RevenueCat yetki (entitlement) adı */
+  entitlementId: 'vip',
+  /** Google Play / App Store tek seferlik (Non-Consumable) ürün kimliği */
+  productId: 'ogg_vip_lifetime',
+  /** RevenueCat Public API anahtarları (.env üzerinden okunur) */
+  revenueCatApiKeys: {
+    ios: process.env.EXPO_PUBLIC_RC_IOS_KEY ?? '',
+    android: process.env.EXPO_PUBLIC_RC_ANDROID_KEY ?? '',
+  },
 } as const;

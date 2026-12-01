@@ -206,7 +206,10 @@ export const BallSortGameScreen: React.FC<BallSortGameScreenProps> = ({
           />
           <Text style={styles.backButtonText}>Çık</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>🎨 Mola Oyunu • Renkli Toplar</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Ionicons name="color-palette" size={17} color="#EC4899" />
+          <Text style={styles.headerTitle}>Mola Oyunu • Renkli Toplar</Text>
+        </View>
         <View style={styles.levelBadge}>
           <Text style={styles.levelBadgeText}>Seviye {level}</Text>
         </View>
@@ -231,28 +234,43 @@ export const BallSortGameScreen: React.FC<BallSortGameScreenProps> = ({
           <TouchableOpacity
             style={[
               styles.controlBtn,
+              { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
               history.length === 0 && styles.controlBtnDisabled,
             ]}
             onPress={handleUndo}
             disabled={history.length === 0 || won}
           >
-            <Text style={styles.controlBtnText}>↩️ Geri Al</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.controlBtn} onPress={handleRestart}>
-            <Text style={styles.controlBtnText}>🔄 Yeniden</Text>
+            <Ionicons name="arrow-undo" size={14} color={colors.textPrimary} />
+            <Text style={styles.controlBtnText}>Geri Al</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[
               styles.controlBtn,
+              { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+            ]}
+            onPress={handleRestart}
+          >
+            <Ionicons name="refresh" size={14} color={colors.textPrimary} />
+            <Text style={styles.controlBtnText}>Yeniden</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.controlBtn,
+              { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
               extraTubeUsed && styles.controlBtnDisabled,
             ]}
             onPress={handleAddExtraTube}
             disabled={extraTubeUsed || won}
           >
+            <Ionicons
+              name={extraTubeUsed ? 'checkmark' : 'add'}
+              size={14}
+              color={colors.textPrimary}
+            />
             <Text style={styles.controlBtnText}>
-              {extraTubeUsed ? '✓ Ek Tüp' : '+1 Boş Tüp'}
+              {extraTubeUsed ? 'Ek Tüp' : '1 Boş Tüp'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -293,7 +311,9 @@ export const BallSortGameScreen: React.FC<BallSortGameScreenProps> = ({
                         />
                       </View>
                     )}
-                    {solved && <Text style={styles.solvedStar}>✨</Text>}
+                    {solved && (
+                      <Ionicons name="sparkles" size={18} color={colors.secondary} />
+                    )}
                   </View>
 
                   {/* Cam Tüp */}
@@ -333,7 +353,7 @@ export const BallSortGameScreen: React.FC<BallSortGameScreenProps> = ({
         {/* Seviye Tamamlandı Kartı */}
         {won && (
           <View style={styles.winCard}>
-            <Text style={styles.winEmoji}>🎉</Text>
+            <Ionicons name="trophy" size={44} color={colors.secondary} style={{ marginBottom: 8 }} />
             <Text style={styles.winTitle}>Seviye {level} Tamamlandı!</Text>
             <Text style={styles.winSub}>
               {moves} hamlede tüm renkleri başarıyla dizdin.

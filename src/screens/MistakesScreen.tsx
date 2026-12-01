@@ -12,6 +12,7 @@ import { useDialog } from '../context/DialogContext';
 import { Question } from '../types';
 import { StorageService } from '../utils/storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '../components/ScreenHeader';
 
 interface MistakesScreenProps {
@@ -49,7 +50,7 @@ export const MistakesScreen: React.FC<MistakesScreenProps> = ({ navigation }) =>
 
     if (key === question.correctAnswer) {
       showDialog({
-        icon: '🎯',
+        icon: <Ionicons name="checkmark-circle" size={26} color={colors.accent} />,
         tone: 'success',
         title: 'Doğru Cevap!',
         message: 'Bu soruyu artık öğrendiniz. Hata defterinizden çıkarmak ister misiniz?',
@@ -84,7 +85,12 @@ export const MistakesScreen: React.FC<MistakesScreenProps> = ({ navigation }) =>
       <ScrollView contentContainerStyle={styles.scrollArea} showsVerticalScrollIndicator={false}>
         {wrongQuestions.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji}>🎉</Text>
+            <Ionicons
+              name="checkmark-done-circle"
+              size={56}
+              color={colors.accent}
+              style={{ marginBottom: 10 }}
+            />
             <Text style={styles.emptyTitle}>Hata Defteriniz Bomboş!</Text>
             <Text style={styles.emptyText}>
               Harika gidiyorsunuz. Sınavlarda yanlış yaptığınız sorular otomatik olarak buraya eklenir.
@@ -146,7 +152,10 @@ export const MistakesScreen: React.FC<MistakesScreenProps> = ({ navigation }) =>
                 {/* Çözüm ve Açıklama */}
                 {isRevealed && q.explanation && (
                   <View style={styles.explanationBox}>
-                    <Text style={styles.expTitle}>💡 Doğru Çözüm:</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <Ionicons name="bulb-outline" size={15} color={colors.secondary} />
+                      <Text style={[styles.expTitle, { marginBottom: 0 }]}>Doğru Çözüm:</Text>
+                    </View>
                     <Text style={styles.expText}>{q.explanation}</Text>
                   </View>
                 )}

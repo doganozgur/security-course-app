@@ -17,6 +17,7 @@ interface UserContextValue {
   updateDailyGoal: (dailyGoal: number) => Promise<void>;
   recordSolvedQuestions: (count: number) => Promise<void>;
   refreshDailyProgress: () => Promise<void>;
+  resetUserState: () => void;
 }
 
 const UserContext = createContext<UserContextValue>({
@@ -28,6 +29,7 @@ const UserContext = createContext<UserContextValue>({
   updateDailyGoal: async () => {},
   recordSolvedQuestions: async () => {},
   refreshDailyProgress: async () => {},
+  resetUserState: () => {},
 });
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -92,6 +94,14 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setDailyProgress(progress);
   }, []);
 
+  const resetUserState = useCallback(() => {
+    setPreferences(DEFAULT_PREFERENCES);
+    setDailyProgress({
+      date: new Date().toISOString().split('T')[0],
+      solvedCount: 0,
+    });
+  }, []);
+
   return (
     <UserContext.Provider
       value={{
@@ -103,6 +113,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateDailyGoal,
         recordSolvedQuestions,
         refreshDailyProgress,
+        resetUserState,
       }}
     >
       {children}

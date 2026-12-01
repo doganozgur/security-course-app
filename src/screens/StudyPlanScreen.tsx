@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { EXAM_TRACK_LABELS, useUser } from '../context/UserContext';
+import { usePremium } from '../context/PremiumContext';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { StorageService } from '../utils/storage';
 import {
@@ -30,6 +31,7 @@ export const StudyPlanScreen: React.FC<StudyPlanScreenProps> = ({
 }) => {
   const { colors, isDark } = useTheme();
   const { preferences } = useUser();
+  const { isVip } = usePremium();
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
   const [completedChapterIds, setCompletedChapterIds] = useState<Set<string>>(
@@ -69,8 +71,8 @@ export const StudyPlanScreen: React.FC<StudyPlanScreenProps> = ({
   );
 
   const isModuleFree = useCallback(
-    (mod: StudyModule) => mod.globalIndex < freeModuleCount,
-    [freeModuleCount]
+    (mod: StudyModule) => isVip || mod.globalIndex < freeModuleCount,
+    [isVip, freeModuleCount]
   );
 
   const getModuleCounts = useCallback(

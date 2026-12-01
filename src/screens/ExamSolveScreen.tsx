@@ -156,7 +156,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     setIsFeedbackModalVisible(false);
     setFeedbackNote('');
     showDialog({
-      icon: '✅',
+      icon: <Ionicons name="checkmark-circle" size={26} color={colors.accent} />,
       tone: 'success',
       title: 'Geri Bildiriminiz Alındı',
       message:
@@ -244,7 +244,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
   const handleExit = () => {
     const answeredCount = Object.keys(userAnswers).length;
     showDialog({
-      icon: '⚠️',
+      icon: <Ionicons name="warning-outline" size={26} color={colors.secondary} />,
       tone: 'warning',
       title: 'Sınavdan Çıkılsın mı?',
       message:
@@ -267,7 +267,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     const emptyCount = questions.length - answeredCount;
 
     showDialog({
-      icon: '🏁',
+      icon: <Ionicons name="flag-outline" size={26} color={colors.secondary} />,
       tone: 'warning',
       title: 'Sınavı Bitir',
       message: `Toplam ${questions.length} sorudan ${answeredCount} tanesini yanıtladınız. ${emptyCount} soru boş bırakıldı.\n\nSınavı bitirmek istiyor musunuz?`,

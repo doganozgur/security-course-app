@@ -13,10 +13,11 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
+import { usePremium } from '../context/PremiumContext';
 import { useDialog } from '../context/DialogContext';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { EXAM_PERIODS } from '../data/mockExams';
@@ -63,6 +64,7 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
   const { width: screenWidth } = useWindowDimensions();
   const { colors, isDark } = useTheme();
   const { preferences } = useUser();
+  const { isVip } = usePremium();
   const { showDialog } = useDialog();
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
@@ -103,10 +105,10 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
   );
 
   const handleExamPress = (exam: ExamPeriod) => {
-    if (!exam.isFree) {
+    if (!isVip && !exam.isFree) {
       setIsAllExamsModalVisible(false);
       showDialog({
-        icon: '👑',
+        icon: <MaterialCommunityIcons name="crown" size={26} color={colors.secondary} />,
         tone: 'warning',
         title: 'VIP Özel Arşiv',
         message:
@@ -144,10 +146,11 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
       preferences.examType !== 'silahsiz' && item.hasWeaponSection ? 150 : 120;
     const qCount =
       preferences.examType !== 'silahsiz' && item.hasWeaponSection ? 125 : 100;
+    const isUnlocked = isVip || item.isFree;
 
     return (
       <TouchableOpacity
-        style={[styles.modalExamCard, !item.isFree && styles.modalPremiumCard]}
+        style={[styles.modalExamCard, !isUnlocked && styles.modalPremiumCard]}
         activeOpacity={0.8}
         onPress={() => handleExamPress(item)}
       >
@@ -159,9 +162,15 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
             <View style={styles.freeTag}>
               <Text style={styles.freeTagText}>Ücretsiz</Text>
             </View>
+          ) : isVip ? (
+            <View style={styles.freeTag}>
+              <MaterialCommunityIcons name="crown" size={13} color={colors.accent} />
+              <Text style={styles.freeTagText}>VIP Açık</Text>
+            </View>
           ) : (
             <View style={styles.premiumTag}>
-              <Text style={styles.premiumTagText}>👑 VIP</Text>
+              <MaterialCommunityIcons name="crown" size={13} color={colors.gold} />
+              <Text style={styles.premiumTagText}>VIP</Text>
             </View>
           )}
         </View>
@@ -170,14 +179,22 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
         <Text style={styles.modalExamDesc}>{item.description}</Text>
 
         <View style={styles.modalCardFooter}>
-          <Text style={styles.modalMetaText}>⏱️ {duration} Dk</Text>
-          <Text style={styles.modalMetaText}>📋 {qCount} Soru</Text>
-          <Text style={styles.modalMetaText}>
-            🎯{' '}
-            {preferences.examType === 'silahsiz' || !item.hasWeaponSection
-              ? 'Silahsız'
-              : 'Silahlı (100+25)'}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
+            <Text style={styles.modalMetaText}>{duration} Dk</Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Ionicons name="document-text-outline" size={14} color={colors.textSecondary} />
+            <Text style={styles.modalMetaText}>{qCount} Soru</Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Ionicons name="locate-outline" size={14} color={colors.textSecondary} />
+            <Text style={styles.modalMetaText}>
+              {preferences.examType === 'silahsiz' || !item.hasWeaponSection
+                ? 'Silahsız'
+                : 'Silahlı (100+25)'}
+            </Text>
+          </View>
         </View>
       </TouchableOpacity>
     );
@@ -322,6 +339,10 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
                       <View style={styles.periodFreeBadge}>
                         <Text style={styles.periodFreeBadgeText}>Ücretsiz</Text>
                       </View>
+                    ) : isVip ? (
+                      <View style={styles.periodFreeBadge}>
+                        <Text style={styles.periodFreeBadgeText}>VIP Açık</Text>
+                      </View>
                     ) : (
                       <View style={styles.periodVipBadge}>
                         <Ionicons name="lock-closed" size={11} color="#FEF3C7" />
@@ -358,16 +379,24 @@ export const ExamsScreen: React.FC<ExamsScreenProps> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>Kategoriler</Text>
             </View>
             <View style={styles.topicSummaryBadge}>
+              {isVip && (
+                <MaterialCommunityIcons
+                  name="crown"
+                  size={13}
+                  color={colors.secondary}
+                />
+              )}
               <Text style={styles.topicSummaryText}>
-                {freeTopicCount} Ücretsiz
-                {vipTopicCount > 0 ? ` • ${vipTopicCount} VIP` : ''}
+                {isVip
+                  ? `${TOPIC_LIST.length} Kategori Açık`
+                  : `${freeTopicCount} Ücretsiz${vipTopicCount > 0 ? ` • ${vipTopicCount} VIP` : ''}`}
               </Text>
             </View>
           </View>
 
           <View style={styles.topicGrid}>
             {TOPIC_LIST.map((topic, index) => {
-              const isFreeTopic = index < freeTopicCount;
+              const isFreeTopic = isVip || index < freeTopicCount;
               const questionCount = getCategoryQuestionCount(topic.key);
               const iconName = TOPIC_ICONS[topic.key];
               const topicImage = TOPIC_IMAGES[topic.key];
@@ -748,6 +777,9 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
     },
     /* 3. Konu Bazlı Çalışma Grid */
     topicSummaryBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
       backgroundColor: colors.surfaceMuted,
       paddingHorizontal: 10,
       paddingVertical: 4,
@@ -956,6 +988,9 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
       color: colors.primary,
     },
     freeTag: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
       backgroundColor: colors.successSurface,
       paddingHorizontal: 10,
       paddingVertical: 4,
@@ -967,6 +1002,9 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
       color: colors.accent,
     },
     premiumTag: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
       backgroundColor: colors.secondaryLight,
       paddingHorizontal: 10,
       paddingVertical: 4,

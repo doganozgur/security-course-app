@@ -29,6 +29,7 @@ const STORAGE_KEYS = {
   DAILY_QUESTION_STATS: '@ogg_daily_question_stats',
   PREMIUM_PROMPT_META: '@ogg_premium_prompt_meta',
   QUESTION_REPORTS: '@ogg_question_reports',
+  VIP_STATUS: '@ogg_vip_status',
 };
 
 export interface PremiumPromptMeta {
@@ -483,5 +484,31 @@ export const StorageService = {
       console.error('Error saving question report', e);
     }
     return newReport;
+  },
+
+  // VIP / Premium Durumu Yerel Önbelleği (Offline & Hızlı Başlangıç Desteği)
+  async getCachedVipStatus(): Promise<boolean> {
+    try {
+      const val = await AsyncStorage.getItem(STORAGE_KEYS.VIP_STATUS);
+      return val === 'true';
+    } catch (e) {
+      return false;
+    }
+  },
+
+  async setCachedVipStatus(isVip: boolean): Promise<void> {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.VIP_STATUS, isVip ? 'true' : 'false');
+    } catch (e) {
+      console.error('Error saving cached VIP status', e);
+    }
+  },
+
+  async clearAll(): Promise<void> {
+    try {
+      await AsyncStorage.clear();
+    } catch (e) {
+      console.error('Error clearing all storage', e);
+    }
   },
 };

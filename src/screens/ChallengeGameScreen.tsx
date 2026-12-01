@@ -37,30 +37,30 @@ const DIFFICULTIES: {
     key: 'easy',
     title: 'Çaylak Aday',
     subtitle: 'Isınma düellosu • Daha sakin tempo',
-    badge: '🥉 Kolay',
+    badge: 'Kolay',
     rivals: [
-      { name: 'Mert K.', city: 'İstanbul', avatar: '🧑‍✈️', accuracy: 0.52, minDelay: 5, maxDelay: 10, rankLabel: 'Çaylak' },
-      { name: 'Selin D.', city: 'Bursa', avatar: '👩‍✈️', accuracy: 0.55, minDelay: 4, maxDelay: 9, rankLabel: 'Çaylak' },
+      { name: 'Mert K.', city: 'İstanbul', avatar: 'M', accuracy: 0.52, minDelay: 5, maxDelay: 10, rankLabel: 'Çaylak' },
+      { name: 'Selin D.', city: 'Bursa', avatar: 'S', accuracy: 0.55, minDelay: 4, maxDelay: 9, rankLabel: 'Çaylak' },
     ],
   },
   {
     key: 'medium',
     title: 'Kıdemli Aday',
     subtitle: 'Dengeli rekabet • Gerçek sınav temposu',
-    badge: '🥈 Orta',
+    badge: 'Orta',
     rivals: [
-      { name: 'Zeynep A.', city: 'Ankara', avatar: '🛡️', accuracy: 0.72, minDelay: 3, maxDelay: 8, rankLabel: 'Kıdemli' },
-      { name: 'Emre T.', city: 'İzmir', avatar: '⚡', accuracy: 0.74, minDelay: 3, maxDelay: 7, rankLabel: 'Kıdemli' },
+      { name: 'Zeynep A.', city: 'Ankara', avatar: 'Z', accuracy: 0.72, minDelay: 3, maxDelay: 8, rankLabel: 'Kıdemli' },
+      { name: 'Emre T.', city: 'İzmir', avatar: 'E', accuracy: 0.74, minDelay: 3, maxDelay: 7, rankLabel: 'Kıdemli' },
     ],
   },
   {
     key: 'hard',
     title: 'EGM Şampiyonu',
     subtitle: 'Hızlı ve yüksek doğruluklu zorlu rakip',
-    badge: '🥇 Zor',
+    badge: 'Zor',
     rivals: [
-      { name: 'Kaan B.', city: 'Antalya', avatar: '🏆', accuracy: 0.88, minDelay: 2, maxDelay: 5, rankLabel: 'Şampiyon' },
-      { name: 'Elif Y.', city: 'Konya', avatar: '🔥', accuracy: 0.86, minDelay: 2, maxDelay: 6, rankLabel: 'Şampiyon' },
+      { name: 'Kaan B.', city: 'Antalya', avatar: 'K', accuracy: 0.88, minDelay: 2, maxDelay: 5, rankLabel: 'Şampiyon' },
+      { name: 'Elif Y.', city: 'Konya', avatar: 'E', accuracy: 0.86, minDelay: 2, maxDelay: 6, rankLabel: 'Şampiyon' },
     ],
   },
 ];
@@ -254,9 +254,13 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
           />
           <Text style={styles.backButtonText}>Çık</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>⚔️ Rakiplerine Meydan Oku</Text>
-        <View style={styles.winBadge}>
-          <Text style={styles.winBadgeText}>🏆 {wins} Galibiyet</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Ionicons name="flash" size={17} color={colors.secondary} />
+          <Text style={styles.headerTitle}>Rakiplerine Meydan Oku</Text>
+        </View>
+        <View style={[styles.winBadge, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+          <Ionicons name="trophy" size={13} color={colors.gold} />
+          <Text style={styles.winBadgeText}>{wins} Galibiyet</Text>
         </View>
       </View>
 
@@ -267,7 +271,7 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
         {phase === 'lobby' && (
           <>
             <View style={styles.heroCard}>
-              <Text style={styles.heroEmoji}>⚔️</Text>
+              <Ionicons name="flash" size={44} color={colors.secondary} style={{ marginBottom: 8 }} />
               <Text style={styles.heroTitle}>1’e 1 Özel Güvenlik Düellosu</Text>
               <Text style={styles.heroDesc}>
                 7 gerçek EGM sorusunda rakibinle yarış! Ne kadar hızlı doğru
@@ -317,27 +321,28 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
             })}
 
             <TouchableOpacity
-              style={styles.primaryBtn}
+              style={[styles.primaryBtn, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }]}
               onPress={startMatchmaking}
               activeOpacity={0.85}
             >
-              <Text style={styles.primaryBtnText}>⚡ Rakip Bul & Düelloya Başla</Text>
+              <Ionicons name="flash" size={18} color="#FFFFFF" />
+              <Text style={styles.primaryBtnText}>Rakip Bul & Düelloya Başla</Text>
             </TouchableOpacity>
           </>
         )}
 
         {phase === 'matching' && (
           <View style={styles.matchingCard}>
-            <Text style={styles.matchingEmoji}>🔍</Text>
+            <Ionicons name="search" size={40} color={colors.primary} style={{ marginBottom: 8 }} />
             <Text style={styles.matchingTitle}>Rakip Eşleşti!</Text>
             <View style={styles.vsPreviewRow}>
               <View style={styles.vsPlayerBox}>
-                <Text style={styles.vsAvatar}>🛡️</Text>
+                <Ionicons name="shield-checkmark" size={32} color={colors.primary} style={{ marginBottom: 4 }} />
                 <Text style={styles.vsName}>SEN</Text>
               </View>
               <Text style={styles.vsBigText}>VS</Text>
               <View style={styles.vsPlayerBox}>
-                <Text style={styles.vsAvatar}>{rival.avatar}</Text>
+                <Ionicons name="person-circle" size={32} color={colors.secondary} style={{ marginBottom: 4 }} />
                 <Text style={styles.vsName}>{rival.name}</Text>
                 <Text style={styles.vsCity}>{rival.city}</Text>
               </View>
@@ -351,7 +356,10 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
             {/* Canlı VS Skor Tablosu */}
             <View style={styles.scoreboardCard}>
               <View style={styles.scoreCol}>
-                <Text style={styles.scoreName}>🛡️ SEN</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Ionicons name="shield-checkmark" size={14} color={colors.primary} />
+                  <Text style={styles.scoreName}>SEN</Text>
+                </View>
                 <Text style={[styles.scorePoints, { color: colors.primary }]}>
                   {playerScore}
                 </Text>
@@ -426,13 +434,18 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
 
         {phase === 'result' && (
           <View style={styles.resultCard}>
-            <Text style={styles.resultEmoji}>
-              {playerScore > rivalScore
-                ? '🏆'
-                : playerScore === rivalScore
-                  ? '🤝'
-                  : '💪'}
-            </Text>
+            <Ionicons
+              name={
+                playerScore > rivalScore
+                  ? 'trophy'
+                  : playerScore === rivalScore
+                    ? 'people'
+                    : 'fitness'
+              }
+              size={48}
+              color={playerScore >= rivalScore ? colors.secondary : colors.primary}
+              style={{ marginBottom: 8 }}
+            />
             <Text style={styles.resultTitle}>
               {playerScore > rivalScore
                 ? 'Düelloyu Kazandın!'
@@ -464,11 +477,12 @@ export const ChallengeGameScreen: React.FC<ChallengeGameScreenProps> = ({
             </View>
 
             <TouchableOpacity
-              style={styles.primaryBtn}
+              style={[styles.primaryBtn, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }]}
               onPress={startMatchmaking}
               activeOpacity={0.85}
             >
-              <Text style={styles.primaryBtnText}>⚔️ Yeni Rakip Bul</Text>
+              <Ionicons name="flash" size={18} color="#FFFFFF" />
+              <Text style={styles.primaryBtnText}>Yeni Rakip Bul</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

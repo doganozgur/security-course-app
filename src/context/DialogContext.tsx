@@ -31,7 +31,7 @@ export interface DialogAction {
 export interface DialogOptions {
   title: string;
   message?: string;
-  icon?: string;
+  icon?: React.ReactNode;
   tone?: DialogTone;
   actions?: DialogAction[];
   dismissible?: boolean;
@@ -173,7 +173,11 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           >
             {dialog?.icon ? (
               <View style={[styles.iconCircle, { backgroundColor: getToneBg(dialog.tone) }]}>
-                <Text style={styles.iconText}>{dialog.icon}</Text>
+                {typeof dialog.icon === 'string' ? (
+                  <Text style={styles.iconText}>{dialog.icon}</Text>
+                ) : (
+                  dialog.icon
+                )}
               </View>
             ) : null}
 

@@ -13,7 +13,7 @@ import { EXAM_TRACK_LABELS, useUser } from '../context/UserContext';
 import { StorageService, UserStatistics, DEFAULT_GAME_PROGRESS } from '../utils/storage';
 import { GameProgress } from '../types';
 import { EXAM_PERIODS } from '../data/mockExams';
-import { LESSON_BOOKS } from '../data/lessons';
+import { LESSON_BOOKS, getLessonIconName } from '../data/lessons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -78,7 +78,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         </View>
         <View style={styles.headerActions}>
           <View style={styles.streakBadge}>
-            <Text style={styles.streakFire}>🔥</Text>
+            <Ionicons name="flame" size={14} color={colors.secondary} />
             <Text style={styles.streakText}>{stats.streakDays} Gün</Text>
           </View>
         </View>
@@ -121,7 +121,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               </Text>
               <Text style={styles.dailyGoalSub}>
                 {remainingToday === 0
-                  ? '🎉 Günlük hedefini tamamladın!'
+                  ? 'Günlük hedefini tamamladın!'
                   : `Hedefe ${remainingToday} soru kaldı`}
               </Text>
             </View>
@@ -315,7 +315,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                       { backgroundColor: `${book.color}1A` },
                     ]}
                   >
-                    <Text style={styles.lessonEmoji}>{book.emoji}</Text>
+                    <Ionicons
+                      name={getLessonIconName(book.id)}
+                      size={18}
+                      color={book.color}
+                    />
                   </View>
                   <View
                     style={[
@@ -366,7 +370,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         {/* Oyunlar (3 Bölüm) */}
         <View style={styles.sectionHeaderRow}>
           <View>
-            <Text style={styles.sectionTitle}>🎮 Oyunlar</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="game-controller" size={18} color={colors.primary} />
+              <Text style={styles.sectionTitle}>Oyunlar</Text>
+            </View>
             <Text style={styles.sectionSubtitle}>Eğlenerek öğren ve kısa mola ver</Text>
           </View>
         </View>
@@ -378,7 +385,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('XrayGame')}
           >
             <View style={[styles.gameIconWrap, { backgroundColor: 'rgba(20, 184, 166, 0.14)' }]}>
-              <Text style={styles.gameIcon}>📡</Text>
+              <Ionicons name="scan" size={22} color="#14B8A6" />
             </View>
             <View style={styles.gameInfo}>
               <Text style={styles.gameTitle}>X-Ray Oyunu</Text>
@@ -387,9 +394,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               </Text>
             </View>
             <View style={styles.gameRight}>
-              <View style={styles.gameBadge}>
+              <View style={[styles.gameBadge, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                <Ionicons name="trophy" size={11} color={colors.secondary} />
                 <Text style={styles.gameBadgeText}>
-                  🏆 {gameProgress.xrayBestScore}
+                  {gameProgress.xrayBestScore}
                 </Text>
               </View>
               <Text style={styles.gameArrow}>Oyna →</Text>
@@ -402,7 +410,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('ChallengeGame')}
           >
             <View style={[styles.gameIconWrap, { backgroundColor: 'rgba(245, 158, 11, 0.14)' }]}>
-              <Text style={styles.gameIcon}>⚔️</Text>
+              <Ionicons name="flash" size={22} color="#F59E0B" />
             </View>
             <View style={styles.gameInfo}>
               <Text style={styles.gameTitle}>Rakiplerine Meydan Oku</Text>
@@ -426,7 +434,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('BallSortGame')}
           >
             <View style={[styles.gameIconWrap, { backgroundColor: 'rgba(236, 72, 153, 0.14)' }]}>
-              <Text style={styles.gameIcon}>🎨</Text>
+              <Ionicons name="color-palette" size={22} color="#EC4899" />
             </View>
             <View style={styles.gameInfo}>
               <Text style={styles.gameTitle}>Mola Oyunu</Text>
@@ -514,16 +522,13 @@ const createStyles = (colors: ThemeColors) =>
   streakBadge: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 5,
     backgroundColor: colors.warningSurface,
     paddingHorizontal: spacing.sm + 4,
     paddingVertical: spacing.xs + 2,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(245, 158, 11, 0.35)',
-  },
-  streakFire: {
-    fontSize: 14,
-    marginRight: 4,
   },
   streakText: {
     color: colors.gold,
