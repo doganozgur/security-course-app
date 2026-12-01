@@ -103,14 +103,6 @@ export const StudyPlanScreen: React.FC<StudyPlanScreenProps> = ({
     return { completed, total, percent };
   }, [allModules, getModuleCounts]);
 
-  // Sıradaki önerilen ücretsiz ders
-  const nextModule = useMemo(() => {
-    const firstIncomplete = allModules.find(
-      (m) => isModuleFree(m) && !getModuleCounts(m).isDone
-    );
-    return firstIncomplete || allModules[0];
-  }, [allModules, isModuleFree, getModuleCounts]);
-
   const openModuleLesson = (mod: StudyModule) => {
     if (!isModuleFree(mod)) {
       navigation.navigate('Premium', { source: 'study_module_lock' });
@@ -123,8 +115,6 @@ export const StudyPlanScreen: React.FC<StudyPlanScreenProps> = ({
       initialChapterIndex: nextIdx >= 0 ? nextIdx : 0,
     });
   };
-
-  const nextCounts = nextModule ? getModuleCounts(nextModule) : null;
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
@@ -166,76 +156,7 @@ export const StudyPlanScreen: React.FC<StudyPlanScreenProps> = ({
           </View>
         </View>
 
-        {/* 2. Tek Dokunuşla "Sıradaki Ders" Kartı */}
-        {nextModule && nextCounts && (
-          <View style={styles.continueCard}>
-            <View style={styles.continueTopRow}>
-              <View style={styles.continuePill}>
-                <Text style={styles.continuePillText}>
-                  {nextCounts.completed > 0 ? 'KALDIĞIN YER' : 'SIRADAKİ DERS'}
-                </Text>
-              </View>
-              <Text style={styles.continueWeight}>
-                Sınavda ~{nextModule.examWeight} soru
-              </Text>
-            </View>
-
-            <View style={styles.continueBody}>
-              <View
-                style={[
-                  styles.continueIconBox,
-                  { backgroundColor: `${nextModule.accentColor}1A` },
-                ]}
-              >
-                <Ionicons
-                  name={nextModule.iconName}
-                  size={24}
-                  color={nextModule.accentColor}
-                />
-              </View>
-              <View style={styles.continueTextWrap}>
-                <Text style={styles.continueTitle}>{nextModule.title}</Text>
-                <Text style={styles.continueSub} numberOfLines={2}>
-                  {nextModule.subtitle}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.continueFooter}>
-              <TouchableOpacity
-                style={styles.primaryCta}
-                activeOpacity={0.85}
-                onPress={() => openModuleLesson(nextModule)}
-              >
-                <Text style={styles.primaryCtaText}>
-                  {nextCounts.completed > 0
-                    ? `Devam Et (${nextCounts.completed}/${nextCounts.total})`
-                    : 'Derse Başla'}
-                </Text>
-                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.secondaryCta}
-                activeOpacity={0.8}
-                onPress={() =>
-                  navigation.navigate('ExamSolve', {
-                    category: nextModule.questionCategory,
-                  })
-                }
-              >
-                <Ionicons
-                  name="create-outline"
-                  size={16}
-                  color={colors.primary}
-                />
-                <Text style={styles.secondaryCtaText}>Testi</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
-        {/* 3. Tek Akışlı, Sade ve Kolay Ulaşılabilir Ders Listesi */}
+        {/* 2. Tek Akışlı, Sade ve Kolay Ulaşılabilir Ders Listesi */}
         {visibleStages.map((stage) => (
           <View key={stage.id} style={styles.stageSection}>
             <View style={styles.stageSectionHeader}>

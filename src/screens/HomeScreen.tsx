@@ -13,9 +13,12 @@ import { EXAM_TRACK_LABELS, useUser } from '../context/UserContext';
 import { StorageService, UserStatistics, DEFAULT_GAME_PROGRESS } from '../utils/storage';
 import { GameProgress } from '../types';
 import { EXAM_PERIODS } from '../data/mockExams';
-import { LESSON_BOOKS, getLessonIconName } from '../data/lessons';
+import { LESSON_BOOKS } from '../data/lessons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { QuickActionCard } from '../components/QuickActionCard';
+import { LessonBookCard } from '../components/LessonBookCard';
+import { GameCard } from '../components/GameCard';
 
 interface HomeScreenProps {
   navigation: any;
@@ -162,113 +165,41 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
         {/* 4'lü Hızlı Erişim Butonları */}
         <View style={styles.quickGrid}>
-          <TouchableOpacity
-            style={styles.quickBtn}
-            activeOpacity={0.75}
+          <QuickActionCard
+            icon="document-text"
+            iconColor={colors.primary}
+            iconBg={
+              isDark ? 'rgba(59, 130, 246, 0.16)' : colors.surfaceHighlight
+            }
+            title="Çıkmış Sorular"
+            subtitle="Tüm Dönemler"
             onPress={() => navigation.navigate('ExamsTab')}
-          >
-            <View
-              style={[
-                styles.quickBtnIcon,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(59, 130, 246, 0.16)'
-                    : colors.surfaceHighlight,
-                },
-              ]}
-            >
-              <Ionicons name="document-text" size={19} color={colors.primary} />
-            </View>
-            <View style={styles.quickBtnText}>
-              <Text style={styles.quickBtnTitle} numberOfLines={1}>
-                Çıkmış Sorular
-              </Text>
-              <Text style={styles.quickBtnSub} numberOfLines={1}>
-                Tüm Dönemler
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.quickBtn}
-            activeOpacity={0.75}
+          />
+          <QuickActionCard
+            icon="bulb"
+            iconColor={colors.accent}
+            iconBg={colors.successSurface}
+            title="Bilgi Kartları"
+            subtitle="Hap Bilgiler"
             onPress={() => navigation.navigate('Flashcards')}
-          >
-            <View
-              style={[
-                styles.quickBtnIcon,
-                { backgroundColor: colors.successSurface },
-              ]}
-            >
-              <Ionicons name="bulb" size={19} color={colors.accent} />
-            </View>
-            <View style={styles.quickBtnText}>
-              <Text style={styles.quickBtnTitle} numberOfLines={1}>
-                Bilgi Kartları
-              </Text>
-              <Text style={styles.quickBtnSub} numberOfLines={1}>
-                Hap Bilgiler
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.quickBtn}
-            activeOpacity={0.75}
+          />
+          <QuickActionCard
+            icon="calculator"
+            iconColor={colors.secondary}
+            iconBg={colors.warningSurface}
+            title="Puan Hesapla"
+            subtitle="Resmi Baraj"
             onPress={() => navigation.navigate('ScoreCalculator')}
-          >
-            <View
-              style={[
-                styles.quickBtnIcon,
-                { backgroundColor: colors.warningSurface },
-              ]}
-            >
-              <Ionicons name="calculator" size={19} color={colors.secondary} />
-            </View>
-            <View style={styles.quickBtnText}>
-              <Text style={styles.quickBtnTitle} numberOfLines={1}>
-                Puan Hesapla
-              </Text>
-              <Text style={styles.quickBtnSub} numberOfLines={1}>
-                Resmi Baraj
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.quickBtn}
-            activeOpacity={0.75}
+          />
+          <QuickActionCard
+            icon="alert-circle"
+            iconColor={colors.danger}
+            iconBg={colors.dangerSurface}
+            title="Hata Defteri"
+            subtitle={wrongCount > 0 ? 'Yanlışlarım' : 'Yanlışın yok'}
+            badgeCount={wrongCount}
             onPress={() => navigation.navigate('Mistakes')}
-          >
-            <View
-              style={[
-                styles.quickBtnIcon,
-                { backgroundColor: colors.dangerSurface },
-              ]}
-            >
-              <Ionicons name="alert-circle" size={19} color={colors.danger} />
-            </View>
-            <View style={styles.quickBtnText}>
-              <Text style={styles.quickBtnTitle} numberOfLines={1}>
-                Hata Defteri
-              </Text>
-              <Text style={styles.quickBtnSub} numberOfLines={1}>
-                {wrongCount > 0 ? 'Yanlışlarım' : 'Yanlışın yok'}
-              </Text>
-            </View>
-            {wrongCount > 0 ? (
-              <View style={styles.wrongCountBadge}>
-                <Text style={styles.wrongBadgeText}>
-                  {wrongCount > 99 ? '99+' : wrongCount}
-                </Text>
-              </View>
-            ) : (
-              <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
-            )}
-          </TouchableOpacity>
+          />
         </View>
 
         {/* Dersler (Konu Kitabı) */}
@@ -295,74 +226,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             const readCount = book.chapters.filter((ch) =>
               completedChapterIds.includes(ch.id)
             ).length;
-            const totalChapters = book.chapters.length;
-            const ratio = totalChapters > 0 ? readCount / totalChapters : 0;
-            const isDone = readCount === totalChapters && totalChapters > 0;
 
             return (
-              <TouchableOpacity
+              <LessonBookCard
                 key={book.id}
-                style={[styles.lessonBookCard, { borderTopColor: book.color }]}
-                activeOpacity={0.85}
+                book={book}
+                readCount={readCount}
+                variant="shelf"
                 onPress={() =>
                   navigation.navigate('LessonReader', { lessonId: book.id })
                 }
-              >
-                <View style={styles.lessonBookHeader}>
-                  <View
-                    style={[
-                      styles.lessonEmojiBox,
-                      { backgroundColor: `${book.color}1A` },
-                    ]}
-                  >
-                    <Ionicons
-                      name={getLessonIconName(book.id)}
-                      size={18}
-                      color={book.color}
-                    />
-                  </View>
-                  <View
-                    style={[
-                      styles.lessonWeightPill,
-                      { backgroundColor: `${book.color}18` },
-                    ]}
-                  >
-                    <Text style={[styles.lessonWeightText, { color: book.color }]}>
-                      {book.examQuestionCount} Soru
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={styles.lessonBookTitle} numberOfLines={2}>
-                  {book.shortTitle}
-                </Text>
-                <Text style={styles.lessonBookMeta}>
-                  {totalChapters} Bölüm
-                  {book.isWeaponOnly ? ' • Silahlı' : ''}
-                </Text>
-
-                <View style={styles.lessonProgressWrap}>
-                  <View style={styles.lessonProgressTrack}>
-                    <View
-                      style={[
-                        styles.lessonProgressFill,
-                        {
-                          width: `${Math.round(ratio * 100)}%`,
-                          backgroundColor: isDone ? colors.accent : book.color,
-                        },
-                      ]}
-                    />
-                  </View>
-                  <Text
-                    style={[
-                      styles.lessonProgressText,
-                      isDone && { color: colors.accent },
-                    ]}
-                  >
-                    {isDone ? 'Tamamlandı ✓' : `${readCount}/${totalChapters}`}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+              />
             );
           })}
         </ScrollView>
@@ -379,78 +253,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         </View>
 
         <View style={styles.gamesColumn}>
-          <TouchableOpacity
-            style={[styles.gameCard, { borderLeftColor: '#14B8A6' }]}
-            activeOpacity={0.85}
+          <GameCard
+            icon="scan"
+            accentColor="#14B8A6"
+            iconBg="rgba(20, 184, 166, 0.14)"
+            title="X-Ray Oyunu"
+            subtitle="Bagajları tara, renk kodlarıyla yasaklıyı yakala"
+            badgeIcon="trophy"
+            badgeText={String(gameProgress.xrayBestScore)}
+            ctaLabel="Oyna →"
             onPress={() => navigation.navigate('XrayGame')}
-          >
-            <View style={[styles.gameIconWrap, { backgroundColor: 'rgba(20, 184, 166, 0.14)' }]}>
-              <Ionicons name="scan" size={22} color="#14B8A6" />
-            </View>
-            <View style={styles.gameInfo}>
-              <Text style={styles.gameTitle}>X-Ray Oyunu</Text>
-              <Text style={styles.gameSubtitle}>
-                Bagajları tara, renk kodlarıyla yasaklıyı yakala
-              </Text>
-            </View>
-            <View style={styles.gameRight}>
-              <View style={[styles.gameBadge, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-                <Ionicons name="trophy" size={11} color={colors.secondary} />
-                <Text style={styles.gameBadgeText}>
-                  {gameProgress.xrayBestScore}
-                </Text>
-              </View>
-              <Text style={styles.gameArrow}>Oyna →</Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.gameCard, { borderLeftColor: '#F59E0B' }]}
-            activeOpacity={0.85}
+          />
+          <GameCard
+            icon="flash"
+            accentColor="#F59E0B"
+            iconBg="rgba(245, 158, 11, 0.14)"
+            title="Rakiplerine Meydan Oku"
+            subtitle="7 soruluk 1’e 1 hızlı bilgi düellosu"
+            badgeText={`${gameProgress.challengeWins} Galibiyet`}
+            ctaLabel="Başla →"
             onPress={() => navigation.navigate('ChallengeGame')}
-          >
-            <View style={[styles.gameIconWrap, { backgroundColor: 'rgba(245, 158, 11, 0.14)' }]}>
-              <Ionicons name="flash" size={22} color="#F59E0B" />
-            </View>
-            <View style={styles.gameInfo}>
-              <Text style={styles.gameTitle}>Rakiplerine Meydan Oku</Text>
-              <Text style={styles.gameSubtitle}>
-                7 soruluk 1’e 1 hızlı bilgi düellosu
-              </Text>
-            </View>
-            <View style={styles.gameRight}>
-              <View style={styles.gameBadge}>
-                <Text style={styles.gameBadgeText}>
-                  {gameProgress.challengeWins} Galibiyet
-                </Text>
-              </View>
-              <Text style={styles.gameArrow}>Başla →</Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.gameCard, { borderLeftColor: '#EC4899' }]}
-            activeOpacity={0.85}
+          />
+          <GameCard
+            icon="color-palette"
+            accentColor="#EC4899"
+            iconBg="rgba(236, 72, 153, 0.14)"
+            title="Mola Oyunu"
+            subtitle="Renkli topları tüplerde üst üste diz"
+            badgeText={`Seviye ${gameProgress.ballSortLevel}`}
+            ctaLabel="Oyna →"
             onPress={() => navigation.navigate('BallSortGame')}
-          >
-            <View style={[styles.gameIconWrap, { backgroundColor: 'rgba(236, 72, 153, 0.14)' }]}>
-              <Ionicons name="color-palette" size={22} color="#EC4899" />
-            </View>
-            <View style={styles.gameInfo}>
-              <Text style={styles.gameTitle}>Mola Oyunu</Text>
-              <Text style={styles.gameSubtitle}>
-                Renkli topları tüplerde üst üste diz
-              </Text>
-            </View>
-            <View style={styles.gameRight}>
-              <View style={styles.gameBadge}>
-                <Text style={styles.gameBadgeText}>
-                  Seviye {gameProgress.ballSortLevel}
-                </Text>
-              </View>
-              <Text style={styles.gameArrow}>Oyna →</Text>
-            </View>
-          </TouchableOpacity>
+          />
         </View>
 
         {/* İlerleme ve Başarı Özeti */}
@@ -678,49 +511,63 @@ const createStyles = (colors: ThemeColors) =>
     color: colors.primary,
   },
   lessonsShelf: {
-    gap: spacing.sm + 4,
+    gap: 12,
     paddingBottom: spacing.md,
     paddingRight: spacing.xs,
   },
   lessonBookCard: {
-    width: 158,
+    width: 172,
     backgroundColor: colors.card,
-    borderRadius: 14,
-    padding: spacing.sm + 4,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.border,
-    borderTopWidth: 4,
+    overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
-    justifyContent: 'space-between',
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  lessonBookHeader: {
+  lessonCover: {
+    height: 68,
+    padding: 12,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  lessonCoverWatermark: {
+    position: 'absolute',
+    right: -10,
+    bottom: -14,
+  },
+  lessonCoverTop: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.sm,
+    justifyContent: 'space-between',
   },
-  lessonEmojiBox: {
-    width: 36,
-    height: 36,
+  lessonCoverIconWrap: {
+    width: 34,
+    height: 34,
     borderRadius: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lessonEmoji: {
-    fontSize: 18,
-  },
   lessonWeightPill: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(15, 23, 42, 0.24)',
   },
   lessonWeightText: {
     fontSize: 10,
     fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  lessonBody: {
+    padding: 12,
+    justifyContent: 'space-between',
+    flex: 1,
   },
   lessonBookTitle: {
     fontSize: 13.5,
@@ -730,10 +577,10 @@ const createStyles = (colors: ThemeColors) =>
     minHeight: 36,
   },
   lessonBookMeta: {
-    fontSize: 11,
+    fontSize: 11.5,
     color: colors.textSecondary,
-    marginTop: 2,
-    marginBottom: spacing.sm,
+    marginTop: 3,
+    marginBottom: 10,
   },
   lessonProgressWrap: {
     flexDirection: 'row',

@@ -18,7 +18,7 @@ export const PREMIUM_CONFIG = {
   /** Konu bazlı çalışmada ücretsiz açılacak ilk kategori sayısı (örn. 1, 2, 3 veya 10) */
   freeTopicCount: 1,
   /** Eğitim Programı (Eğitim sekmesi) içinde ücretsiz açılacak ilk modül sayısı */
-  freeStudyModuleCount: 2,
+  freeStudyModuleCount: 1,
   /** RevenueCat yetki (entitlement) adı */
   entitlementId: 'vip',
   /** Google Play / App Store tek seferlik (Non-Consumable) ürün kimliği */

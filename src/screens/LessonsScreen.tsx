@@ -13,7 +13,8 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useUser } from '../context/UserContext';
-import { LESSON_BOOKS, TOTAL_LESSON_CHAPTERS, getLessonIconName } from '../data/lessons';
+import { LESSON_BOOKS, TOTAL_LESSON_CHAPTERS } from '../data/lessons';
+import { LessonBookCard } from '../components/LessonBookCard';
 import { StorageService } from '../utils/storage';
 
 interface LessonsScreenProps {
@@ -135,105 +136,22 @@ export const LessonsScreen: React.FC<LessonsScreenProps> = ({ navigation }) => {
             const readCount = book.chapters.filter((ch) =>
               completedSet.has(ch.id)
             ).length;
-            const totalChapters = book.chapters.length;
-            const ratio = totalChapters > 0 ? readCount / totalChapters : 0;
-            const totalMinutes = book.chapters.reduce(
-              (sum, ch) => sum + ch.estimatedMinutes,
-              0
-            );
-            const isFinished = readCount === totalChapters && totalChapters > 0;
 
             return (
-              <TouchableOpacity
+              <LessonBookCard
                 key={book.id}
-                style={[styles.bookCard, { borderLeftColor: book.color }]}
-                activeOpacity={0.85}
+                book={book}
+                readCount={readCount}
+                variant="list"
+                weaponBadgeLabel={
+                  preferences.examType === 'silahsiz'
+                    ? 'Silahlı Aday'
+                    : 'Silahlı'
+                }
                 onPress={() =>
                   navigation.navigate('LessonReader', { lessonId: book.id })
                 }
-              >
-                <View style={styles.bookTopRow}>
-                  <View
-                    style={[
-                      styles.bookIconWrap,
-                      { backgroundColor: `${book.color}18` },
-                    ]}
-                  >
-                    <Ionicons
-                      name={getLessonIconName(book.id)}
-                      size={22}
-                      color={book.color}
-                    />
-                  </View>
-
-                  <View style={styles.bookMainInfo}>
-                    <View style={styles.bookTitleRow}>
-                      <Text style={styles.bookTitle} numberOfLines={2}>
-                        {book.title}
-                      </Text>
-                    </View>
-                    <Text style={styles.bookSubtitle} numberOfLines={2}>
-                      {book.subtitle}
-                    </Text>
-
-                    <View style={styles.metaRow}>
-                      <View
-                        style={[
-                          styles.metaPill,
-                          { backgroundColor: `${book.color}18` },
-                        ]}
-                      >
-                        <Text
-                          style={[styles.metaPillText, { color: book.color }]}
-                        >
-                          {book.examQuestionCount} Soru
-                        </Text>
-                      </View>
-                      <View style={styles.metaPillMuted}>
-                        <Text style={styles.metaPillMutedText}>
-                          {totalChapters} Bölüm • ~{totalMinutes} dk
-                        </Text>
-                      </View>
-                      {book.isWeaponOnly && (
-                        <View style={styles.weaponBadge}>
-                          <Text style={styles.weaponBadgeText}>
-                            {preferences.examType === 'silahsiz'
-                              ? 'Silahlı Aday'
-                              : 'Silahlı'}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  </View>
-                </View>
-
-                {/* Bölüm İlerleme Çubuğu */}
-                <View style={styles.bookFooter}>
-                  <View style={styles.miniProgressTrack}>
-                    <View
-                      style={[
-                        styles.miniProgressFill,
-                        {
-                          width: `${Math.round(ratio * 100)}%`,
-                          backgroundColor: isFinished
-                            ? colors.accent
-                            : book.color,
-                        },
-                      ]}
-                    />
-                  </View>
-                  <Text
-                    style={[
-                      styles.readStatusText,
-                      isFinished && { color: colors.accent },
-                    ]}
-                  >
-                    {isFinished
-                      ? 'Tamamlandı ✓'
-                      : `${readCount}/${totalChapters} bölüm • Oku →`}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+              />
             );
           })
         )}
