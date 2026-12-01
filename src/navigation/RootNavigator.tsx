@@ -14,6 +14,7 @@ import { XrayGameScreen } from '../screens/XrayGameScreen';
 import { ChallengeGameScreen } from '../screens/ChallengeGameScreen';
 import { BallSortGameScreen } from '../screens/BallSortGameScreen';
 import { PremiumScreen } from '../screens/PremiumScreen';
+import { FlashcardsScreen } from '../screens/FlashcardsScreen';
 import { useUser } from '../context/UserContext';
 import { useTheme } from '../context/ThemeContext';
 
@@ -68,6 +69,11 @@ export const RootNavigator = () => {
             name="LessonReader"
             component={LessonReaderScreen}
             options={{ title: 'Konu Kitabı' }}
+          />
+          <Stack.Screen
+            name="Flashcards"
+            component={FlashcardsScreen}
+            options={{ title: 'Hap Bilgi Kartları' }}
           />
           <Stack.Screen
             name="XrayGame"

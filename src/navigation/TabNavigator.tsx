@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ExamsScreen } from '../screens/ExamsScreen';
-import { FlashcardsScreen } from '../screens/FlashcardsScreen';
+import { StudyPlanScreen } from '../screens/StudyPlanScreen';
 import { StatsScreen } from '../screens/StatsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { useTheme } from '../context/ThemeContext';
@@ -27,10 +27,10 @@ const TAB_CONFIG: Record<
     icon: 'document-text-outline',
     activeIcon: 'document-text',
   },
-  FlashcardsTab: {
-    label: 'Kartlar',
-    icon: 'bulb-outline',
-    activeIcon: 'bulb',
+  StudyTab: {
+    label: 'Eğitim',
+    icon: 'school-outline',
+    activeIcon: 'school',
   },
   StatsTab: {
     label: 'İstatistik',
@@ -139,7 +139,7 @@ export const TabNavigator = () => {
     >
       <Tab.Screen name="HomeTab" component={HomeScreen} options={{ title: 'Ana Sayfa' }} />
       <Tab.Screen name="ExamsTab" component={ExamsScreen} options={{ title: 'Sınavlar' }} />
-      <Tab.Screen name="FlashcardsTab" component={FlashcardsScreen} options={{ title: 'Kartlar' }} />
+      <Tab.Screen name="StudyTab" component={StudyPlanScreen} options={{ title: 'Eğitim' }} />
       <Tab.Screen name="StatsTab" component={StatsScreen} options={{ title: 'İstatistik' }} />
       <Tab.Screen name="ProfileTab" component={ProfileScreen} options={{ title: 'Profil' }} />
     </Tab.Navigator>

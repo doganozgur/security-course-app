@@ -28,11 +28,21 @@ const STORAGE_KEYS = {
   DAILY_PROGRESS: '@ogg_daily_progress',
   DAILY_QUESTION_STATS: '@ogg_daily_question_stats',
   PREMIUM_PROMPT_META: '@ogg_premium_prompt_meta',
+  QUESTION_REPORTS: '@ogg_question_reports',
 };
 
 export interface PremiumPromptMeta {
   lastShownAt: number | null;
   shownCount: number;
+}
+
+export interface QuestionReport {
+  id: string;
+  questionId: string;
+  examId: string;
+  reason: string;
+  note?: string;
+  createdAt: number;
 }
 
 export const DEFAULT_GAME_PROGRESS: GameProgress = {
@@ -442,5 +452,36 @@ export const StorageService = {
       console.error('Error saving premium prompt meta', e);
     }
     return updated;
+  },
+
+  // Soru Geri Bildirimleri (Hatalı Soru / Öneri Kayıtları)
+  async getQuestionReports(): Promise<QuestionReport[]> {
+    try {
+      const data = await AsyncStorage.getItem(STORAGE_KEYS.QUESTION_REPORTS);
+      return data ? JSON.parse(data) : [];
+    } catch (e) {
+      return [];
+    }
+  },
+
+  async saveQuestionReport(
+    report: Omit<QuestionReport, 'id' | 'createdAt'>
+  ): Promise<QuestionReport> {
+    const newReport: QuestionReport = {
+      ...report,
+      id: `report-${Date.now()}`,
+      createdAt: Date.now(),
+    };
+    try {
+      const existing = await this.getQuestionReports();
+      const updated = [newReport, ...existing].slice(0, 100);
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.QUESTION_REPORTS,
+        JSON.stringify(updated)
+      );
+    } catch (e) {
+      console.error('Error saving question report', e);
+    }
+    return newReport;
   },
 };

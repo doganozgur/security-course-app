@@ -107,17 +107,6 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
     });
   };
 
-  const handleRestore = () => {
-    showDialog({
-      icon: '🔄',
-      tone: 'info',
-      title: 'Satın Almayı Geri Yükle',
-      message:
-        'Daha önce satın aldığınız ömür boyu VIP lisansınız, mağaza hesabınız üzerinden otomatik olarak geri yüklenecektir.',
-      actions: [{ label: 'Tamam', variant: 'primary' }],
-    });
-  };
-
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
       {/* Üst Kapatma Çubuğu */}
@@ -373,10 +362,6 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
         </TouchableOpacity>
 
         <View style={styles.footerLinks}>
-          <TouchableOpacity onPress={handleRestore} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.footerLinkText}>Satın Almayı Geri Yükle</Text>
-          </TouchableOpacity>
-          <Text style={styles.footerDot}>•</Text>
           <TouchableOpacity onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={styles.footerLinkText}>Şimdi Değil</Text>
           </TouchableOpacity>

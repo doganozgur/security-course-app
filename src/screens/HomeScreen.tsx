@@ -177,7 +177,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           <TouchableOpacity
             style={[styles.gridCard, { borderLeftColor: colors.accent }]}
             activeOpacity={0.8}
-            onPress={() => navigation.navigate('FlashcardsTab')}
+            onPress={() => navigation.navigate('Flashcards')}
           >
             <Text style={styles.gridIcon}>💡</Text>
             <Text style={styles.gridTitle}>Bilgi Kartları</Text>

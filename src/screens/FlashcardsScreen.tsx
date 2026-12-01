@@ -17,15 +17,30 @@ import { ScreenHeader } from '../components/ScreenHeader';
 
 interface FlashcardsScreenProps {
   navigation?: any;
+  route?: any;
 }
 
-export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({ navigation }) => {
+export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({
+  navigation,
+  route,
+}) => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [selectedTopic, setSelectedTopic] = useState<QuestionCategory | 'all'>('all');
+  const initialCategory = (route?.params?.initialCategory ?? 'all') as
+    | QuestionCategory
+    | 'all';
+  const [selectedTopic, setSelectedTopic] = useState<QuestionCategory | 'all'>(
+    initialCategory
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [knownCardIds, setKnownCardIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setSelectedTopic(initialCategory);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+  }, [initialCategory]);
 
   useEffect(() => {
     loadKnownCards();
@@ -79,7 +94,11 @@ export const FlashcardsScreen: React.FC<FlashcardsScreenProps> = ({ navigation }
     <SafeAreaView style={styles.container} edges={['left', 'right']}>
       <ScreenHeader
         title="Hap Bilgi Kartları"
-        onBack={() => navigation?.navigate('HomeTab')}
+        onBack={() =>
+          navigation?.canGoBack?.()
+            ? navigation.goBack()
+            : navigation?.navigate('HomeTab')
+        }
         fullBleedChildren
       >
         {/* Konu Filtreleri */}

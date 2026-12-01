@@ -6,6 +6,9 @@ import {
   TouchableOpacity,
   ScrollView,
   Modal,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { spacing, ThemeColors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
@@ -18,6 +21,14 @@ import { Question, QuestionCategory, UserExamAttempt } from '../types';
 import { StorageService } from '../utils/storage';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+
+const FEEDBACK_REASONS = [
+  'Cevap anahtarı hatalı',
+  'Soru metninde yazım / anlam hatası',
+  'Açıklama yetersiz veya yanlış',
+  'Güncel mevzuata uygun değil',
+  'Diğer',
+];
 
 interface ExamSolveScreenProps {
   route: any;
@@ -69,10 +80,13 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D' | 'E'>>({});
-  const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
+  const [reportedIds, setReportedIds] = useState<Set<string>>(new Set());
   const [remainingSeconds, setRemainingSeconds] = useState(effectiveDurationMinutes * 60);
   const [isGridModalVisible, setIsGridModalVisible] = useState(false);
   const [isExplanationExpanded, setIsExplanationExpanded] = useState(false);
+  const [isFeedbackModalVisible, setIsFeedbackModalVisible] = useState(false);
+  const [selectedReason, setSelectedReason] = useState<string>(FEEDBACK_REASONS[0]);
+  const [feedbackNote, setFeedbackNote] = useState<string>('');
 
   const timerRef = useRef<any>(null);
 
@@ -121,15 +135,33 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
     }
   };
 
-  const toggleFlag = () => {
-    setFlaggedIds((prev) => {
+  const handleOpenFeedback = () => {
+    setSelectedReason(FEEDBACK_REASONS[0]);
+    setFeedbackNote('');
+    setIsFeedbackModalVisible(true);
+  };
+
+  const handleSubmitFeedback = async () => {
+    await StorageService.saveQuestionReport({
+      questionId: currentQuestion.id,
+      examId: attemptExamId,
+      reason: selectedReason,
+      note: feedbackNote.trim() || undefined,
+    });
+    setReportedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(currentQuestion.id)) {
-        next.delete(currentQuestion.id);
-      } else {
-        next.add(currentQuestion.id);
-      }
+      next.add(currentQuestion.id);
       return next;
+    });
+    setIsFeedbackModalVisible(false);
+    setFeedbackNote('');
+    showDialog({
+      icon: '✅',
+      tone: 'success',
+      title: 'Geri Bildiriminiz Alındı',
+      message:
+        'Bu soru hakkındaki bildiriminiz kaydedildi. İnceleyip en kısa sürede güncelleyeceğiz, teşekkür ederiz!',
+      actions: [{ label: 'Tamam', variant: 'primary' }],
     });
   };
 
@@ -170,7 +202,7 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
       examId: attemptExamId,
       date: new Date().toLocaleDateString('tr-TR'),
       userAnswers,
-      flaggedQuestionIds: Array.from(flaggedIds),
+      flaggedQuestionIds: [],
       totalScore,
       correctCount,
       wrongCount,
@@ -296,13 +328,32 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
           <View style={styles.toolRow}>
             <TouchableOpacity
               style={[
-                styles.flagButton,
-                flaggedIds.has(currentQuestion.id) && styles.flagButtonActive,
+                styles.reportButton,
+                reportedIds.has(currentQuestion.id) && styles.reportButtonSent,
               ]}
-              onPress={toggleFlag}
+              onPress={handleOpenFeedback}
+              activeOpacity={0.75}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              accessibilityRole="button"
+              accessibilityLabel="Soru hakkında geri bildirim gönder"
             >
-              <Text style={styles.flagIcon}>
-                {flaggedIds.has(currentQuestion.id) ? '🚩 İşaretlendi' : '🏳️ İşaretle'}
+              <Ionicons
+                name={reportedIds.has(currentQuestion.id) ? 'flag' : 'flag-outline'}
+                size={13}
+                color={
+                  reportedIds.has(currentQuestion.id)
+                    ? colors.accent
+                    : colors.textSecondary
+                }
+              />
+              <Text
+                style={[
+                  styles.reportButtonText,
+                  reportedIds.has(currentQuestion.id) &&
+                    styles.reportButtonTextSent,
+                ]}
+              >
+                {reportedIds.has(currentQuestion.id) ? 'Bildirildi' : 'Bildir'}
               </Text>
             </TouchableOpacity>
 
@@ -468,7 +519,6 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
               <View style={styles.gridQuestionList}>
                 {questions.map((q, idx) => {
                   const answered = !!userAnswers[q.id];
-                  const isFlagged = flaggedIds.has(q.id);
                   const isCurrent = idx === currentIndex;
 
                   return (
@@ -477,7 +527,6 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
                       style={[
                         styles.gridNumBox,
                         answered && styles.gridNumBoxAnswered,
-                        isFlagged && styles.gridNumBoxFlagged,
                         isCurrent && styles.gridNumBoxCurrent,
                       ]}
                       onPress={() => {
@@ -494,7 +543,6 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
                       >
                         {idx + 1}
                       </Text>
-                      {isFlagged && <Text style={styles.gridFlagTiny}>🚩</Text>}
                     </TouchableOpacity>
                   );
                 })}
@@ -514,6 +562,103 @@ export const ExamSolveScreen: React.FC<ExamSolveScreenProps> = ({
             </View>
           </View>
         </SafeAreaView>
+      </Modal>
+
+      {/* Soru Geri Bildirim Modalı */}
+      <Modal
+        visible={isFeedbackModalVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setIsFeedbackModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          style={styles.modalBackdrop}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.feedbackModalCard}>
+            <View style={styles.modalHeader}>
+              <View style={styles.feedbackHeaderLeft}>
+                <Ionicons name="flag-outline" size={18} color={colors.primary} />
+                <Text style={styles.modalTitle}>
+                  Soru Geri Bildirimi (Soru #{currentIndex + 1})
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setIsFeedbackModalVisible(false)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close" size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.feedbackSubtitle}>
+              Bu soruda fark ettiğiniz sorunu seçin:
+            </Text>
+
+            <View style={styles.reasonList}>
+              {FEEDBACK_REASONS.map((reason) => {
+                const isSelected = selectedReason === reason;
+                return (
+                  <TouchableOpacity
+                    key={reason}
+                    style={[
+                      styles.reasonItem,
+                      isSelected && styles.reasonItemSelected,
+                    ]}
+                    activeOpacity={0.75}
+                    onPress={() => setSelectedReason(reason)}
+                  >
+                    <Ionicons
+                      name={
+                        isSelected
+                          ? 'radio-button-on'
+                          : 'radio-button-off-outline'
+                      }
+                      size={18}
+                      color={isSelected ? colors.primary : colors.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.reasonItemText,
+                        isSelected && styles.reasonItemTextSelected,
+                      ]}
+                    >
+                      {reason}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <TextInput
+              style={styles.feedbackInput}
+              placeholder="İsteğe bağlı ek açıklama yazabilirsiniz..."
+              placeholderTextColor={colors.textMuted}
+              value={feedbackNote}
+              onChangeText={setFeedbackNote}
+              multiline
+              numberOfLines={3}
+              textAlignVertical="top"
+            />
+
+            <View style={styles.feedbackActions}>
+              <TouchableOpacity
+                style={styles.feedbackCancelBtn}
+                onPress={() => setIsFeedbackModalVisible(false)}
+              >
+                <Text style={styles.feedbackCancelText}>Vazgeç</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.feedbackSubmitBtn}
+                activeOpacity={0.85}
+                onPress={handleSubmitFeedback}
+              >
+                <Ionicons name="send" size={14} color="#FFFFFF" />
+                <Text style={styles.feedbackSubmitText}>Gönder</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -596,20 +741,30 @@ const createStyles = (colors: ThemeColors) =>
     flexDirection: 'row',
     alignItems: 'center',
   },
-  flagButton: {
-    paddingHorizontal: 8,
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 8,
     marginRight: spacing.sm,
-    backgroundColor: colors.surfaceSubtle,
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  flagButtonActive: {
-    backgroundColor: colors.secondaryLight,
+  reportButtonSent: {
+    borderColor: colors.accent,
+    backgroundColor: colors.successSurface,
   },
-  flagIcon: {
+  reportButtonText: {
     fontSize: 11,
     fontWeight: '600',
-    color: colors.textPrimary,
+    color: colors.textSecondary,
+  },
+  reportButtonTextSent: {
+    color: colors.accent,
+    fontWeight: '700',
   },
   gridPopupButton: {
     paddingHorizontal: 8,
@@ -843,10 +998,6 @@ const createStyles = (colors: ThemeColors) =>
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  gridNumBoxFlagged: {
-    borderColor: colors.gold,
-    borderWidth: 2,
-  },
   gridNumBoxCurrent: {
     borderWidth: 2,
     borderColor: colors.accent,
@@ -858,12 +1009,6 @@ const createStyles = (colors: ThemeColors) =>
   },
   gridNumTextWhite: {
     color: '#FFFFFF',
-  },
-  gridFlagTiny: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    fontSize: 8,
   },
   modalFooter: {
     paddingTop: spacing.sm,
@@ -880,5 +1025,96 @@ const createStyles = (colors: ThemeColors) =>
     color: '#FFFFFF',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  feedbackModalCard: {
+    backgroundColor: colors.card,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    padding: spacing.md + 2,
+    paddingBottom: spacing.xl,
+  },
+  feedbackHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  feedbackSubtitle: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginBottom: spacing.sm + 2,
+  },
+  reasonList: {
+    gap: 8,
+    marginBottom: spacing.md,
+  },
+  reasonItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceSubtle,
+  },
+  reasonItemSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.surfaceHighlight,
+  },
+  reasonItemText: {
+    fontSize: 13.5,
+    color: colors.textPrimary,
+    fontWeight: '500',
+    flex: 1,
+  },
+  reasonItemTextSelected: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  feedbackInput: {
+    backgroundColor: colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 74,
+    fontSize: 13.5,
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
+  },
+  feedbackActions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  feedbackCancelBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
+  },
+  feedbackCancelText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textSecondary,
+  },
+  feedbackSubmitBtn: {
+    flex: 1.5,
+    paddingVertical: 12,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: colors.primary,
+  },
+  feedbackSubmitText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
 });
