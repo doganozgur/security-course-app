@@ -219,7 +219,7 @@ const createStyles = (colors: ThemeColors) =>
       marginRight: spacing.md,
     },
     iconBoxActive: {
-      backgroundColor: colors.card,
+      backgroundColor: colors.primary,
     },
     iconText: {
       fontSize: 22,
