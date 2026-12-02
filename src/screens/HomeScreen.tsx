@@ -288,41 +288,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             onPress={() => navigation.navigate('BallSortGame')}
           />
         </View>
-
-        {/* İlerleme ve Başarı Özeti */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Çalışma Durumum</Text>
-        </View>
-
-        <View style={styles.statsCard}>
-          <View style={styles.statCol}>
-            <Text style={styles.statValue}>{stats.totalSolvedQuestions}</Text>
-            <Text style={styles.statLabel}>Çözülen Soru</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statCol}>
-            <Text style={[styles.statValue, { color: colors.accent }]}>
-              {stats.totalCorrect}
-            </Text>
-            <Text style={styles.statLabel}>Doğru</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statCol}>
-            <Text style={[styles.statValue, { color: colors.danger }]}>
-              {stats.totalWrong}
-            </Text>
-            <Text style={styles.statLabel}>Yanlış</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statCol}>
-            <Text style={[styles.statValue, { color: colors.primary }]}>
-              {stats.totalSolvedQuestions > 0
-                ? `%${Math.round((stats.totalCorrect / stats.totalSolvedQuestions) * 100)}`
-                : '%0'}
-            </Text>
-            <Text style={styles.statLabel}>Başarı Oranı</Text>
-          </View>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -789,36 +754,5 @@ const createStyles = (colors: ThemeColors) =>
     color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '800',
-  },
-  statsCard: {
-    backgroundColor: colors.card,
-    borderRadius: 14,
-    padding: spacing.md,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.md,
-  },
-  statCol: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  statValue: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: colors.textPrimary,
-  },
-  statLabel: {
-    fontSize: 10,
-    color: colors.textSecondary,
-    marginTop: 2,
-    fontWeight: '600',
-  },
-  statDivider: {
-    width: 1,
-    height: 30,
-    backgroundColor: colors.border,
   },
 });

@@ -221,7 +221,7 @@ export const PremiumScreen: React.FC<PremiumScreenProps> = ({ navigation }) => {
               <Ionicons name="shield-checkmark" size={44} color="#FFFFFF" />
             </View>
             <View style={styles.heroCrownBadge}>
-              <MaterialCommunityIcons name="crown" size={18} color={colors.gold} />
+              <MaterialCommunityIcons name="crown" size={18} color="#FFFFFF" />
             </View>
           </View>
 
